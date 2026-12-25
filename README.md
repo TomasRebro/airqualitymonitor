@@ -4,10 +4,24 @@ An ESP32 air quality monitor. It reads CO2, temperature, humidity and particulat
 matter (PM1, PM2.5, PM4, PM10) from a Sensirion SEN63C and shows them on a 1.54"
 e-paper display.
 
+## Screen
+
+The "Maison" design, drawn by the firmware's own code with sample values:
+
+| Typical readings | High readings |
+| :---: | :---: |
+| <img src="docs/screens/readings.png" width="300" alt="CO2 812 ppm, 22.4 degrees Celsius, 41% humidity, PM1 3.1, PM2.5 4.6, PM4 5.0, PM10 5.2"> | <img src="docs/screens/high-readings.png" width="300" alt="CO2 1648 ppm, 28.8 degrees Celsius, 68% humidity, PM1 18.8, PM2.5 28.4, PM4 30.8, PM10 38.8"> |
+| **Starting up** | **Sensor not found** |
+| <img src="docs/screens/starting-up.png" width="300" alt="The same layout with dashes instead of values"> | <img src="docs/screens/no-sensor.png" width="300" alt="No sensor, check the wiring"> |
+
+Particulate matter is in µg/m³. Dashes mean the sensor doesn't have a value yet;
+CO2 can take up to 24 seconds after power-up.
+
 ## Repository layout
 
 - [`firmware/`](firmware/): the ESP32 program, and how to build and flash it
 - [`hardware/`](hardware/): parts list and wiring
+- [`docs/`](docs/): images used in this README
 
 ## To do
 
