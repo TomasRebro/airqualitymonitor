@@ -1,0 +1,20 @@
+// Draws the "Maison" screen: a fine-stationery layout for a 200x200 display.
+// It draws to any Adafruit_GFX target and knows nothing about the hardware.
+#pragma once
+
+#include <Adafruit_GFX.h>
+
+// Raw values the SEN63C returns while a reading is unknown. CO2 stays unknown
+// for up to 24 s after the measurement starts.
+constexpr uint16_t UNKNOWN_PM = 0xFFFF;
+constexpr int16_t UNKNOWN_INT16 = 0x7FFF;
+
+struct Readings {
+  uint16_t pm1, pm2_5, pm4, pm10;  // ug/m3 x 10
+  int16_t humidity;                // % x 100
+  int16_t temperature;             // C x 200
+  int16_t co2;                     // ppm
+};
+
+void drawReadings(Adafruit_GFX& gfx, const Readings& readings);
+void drawSensorError(Adafruit_GFX& gfx);

@@ -2,12 +2,11 @@
 // e-paper panel (1.54", 200x200, SSD1681) driven by a Good Display ESP32-L.
 
 #include <Arduino.h>
-#include <Fonts/FreeSansBold12pt7b.h>
-#include <Fonts/FreeSansBold24pt7b.h>
-#include <Fonts/FreeSansBold9pt7b.h>
 #include <GxEPD2_BW.h>
 #include <SensirionI2cSen63c.h>
 #include <Wire.h>
+
+#include "screen.h"
 
 // Wiring fixed by the ESP32-L board, taken from Good Display's own example:
 // https://github.com/gooddisplayshare/ESP32epdx
@@ -30,18 +29,6 @@ constexpr uint32_t READ_INTERVAL_MS = 5000;
 constexpr uint32_t DRAW_INTERVAL_MS = 30000;
 // Partial refreshes don't flicker but leave ghosting, so clear it regularly.
 constexpr int DRAWS_PER_FULL_REFRESH = 10;
-
-// Raw values the SEN63C returns while a reading is unknown. CO2 stays unknown
-// for up to 24 s after the measurement starts.
-constexpr uint16_t UNKNOWN_PM = 0xFFFF;
-constexpr int16_t UNKNOWN_INT16 = 0x7FFF;
-
-struct Readings {
-  uint16_t pm1, pm2_5, pm4, pm10;  // ug/m3 x 10
-  int16_t humidity;                // % x 100
-  int16_t temperature;             // C x 200
-  int16_t co2;                     // ppm
-};
 
 GxEPD2_BW<GxEPD2_154_GDEY0154D67, GxEPD2_154_GDEY0154D67::HEIGHT> display(
     GxEPD2_154_GDEY0154D67(EPD_CS, EPD_DC, EPD_RES, EPD_BUSY));
@@ -99,19 +86,6 @@ void logReadings(const Readings& r) {
       formatPm(r.pm10).c_str());
 }
 
-void printLeft(const String& text, int16_t baseline) {
-  display.setCursor(6, baseline);
-  display.print(text);
-}
-
-void printRight(const String& text, int16_t baseline) {
-  int16_t left, top;
-  uint16_t width, height;
-  display.getTextBounds(text, 0, 0, &left, &top, &width, &height);
-  display.setCursor(display.width() - 6 - width - left, baseline);
-  display.print(text);
-}
-
 // Draws one screen, using a full refresh every DRAWS_PER_FULL_REFRESH draws.
 template <typename DrawContent>
 void refreshDisplay(DrawContent drawContent) {
@@ -124,50 +98,9 @@ void refreshDisplay(DrawContent drawContent) {
 
   display.firstPage();
   do {
-    display.fillScreen(GxEPD_WHITE);
     drawContent();
   } while (display.nextPage());
   display.powerOff();
-}
-
-void drawReadings(const Readings& r) {
-  refreshDisplay([&r] {
-    display.setFont(&FreeSansBold12pt7b);
-    printLeft("CO2", 26);
-    display.setFont(&FreeSansBold9pt7b);
-    printLeft("ppm", 46);
-    display.setFont(&FreeSansBold24pt7b);
-    printRight(formatCo2(r.co2), 46);
-    display.fillRect(6, 58, display.width() - 12, 2, GxEPD_BLACK);
-
-    const struct {
-      const char* label;
-      String value;
-    } rows[] = {
-        {"Temp", formatScaled(r.temperature, 200) + " C"},
-        {"Humidity", formatScaled(r.humidity, 100) + " %"},
-        {"PM1", formatPm(r.pm1) + " ug/m3"},
-        {"PM2.5", formatPm(r.pm2_5) + " ug/m3"},
-        {"PM4", formatPm(r.pm4) + " ug/m3"},
-        {"PM10", formatPm(r.pm10) + " ug/m3"},
-    };
-    display.setFont(&FreeSansBold9pt7b);
-    int16_t baseline = 82;
-    for (const auto& row : rows) {
-      printLeft(row.label, baseline);
-      printRight(row.value, baseline);
-      baseline += 22;
-    }
-  });
-}
-
-void drawSensorError() {
-  refreshDisplay([] {
-    display.setFont(&FreeSansBold12pt7b);
-    printLeft("No SEN63C", 90);
-    display.setFont(&FreeSansBold9pt7b);
-    printLeft("Check the wiring", 118);
-  });
 }
 
 void setup() {
@@ -177,8 +110,6 @@ void setup() {
   // 115200 turns on GxEPD2's diagnostics, including "Busy Timeout!".
   display.init(115200, true, 10, false);
   display.setRotation(0);
-  display.setTextColor(GxEPD_BLACK);
-  display.setTextWrap(false);
 
   Wire.begin(I2C_SDA, I2C_SCL, I2C_FREQUENCY_HZ);
   Serial.printf("I2C running at %u Hz\n", Wire.getClock());
@@ -199,7 +130,7 @@ void loop() {
   if (sensorRunning) sensorRunning = readSensor(readings);
 
   if (!sensorRunning) {
-    if (!errorShown) drawSensorError();
+    if (!errorShown) refreshDisplay([] { drawSensorError(display); });
     errorShown = true;
     readingsShown = false;
   } else {
@@ -208,7 +139,7 @@ void loop() {
     // Draw early when CO2 first arrives instead of showing "--" for 30 s.
     if (!readingsShown || (co2Known && !co2Shown) ||
         millis() - lastDraw >= DRAW_INTERVAL_MS) {
-      drawReadings(readings);
+      refreshDisplay([&readings] { drawReadings(display, readings); });
       lastDraw = millis();
       readingsShown = true;
       co2Shown = co2Known;

@@ -17,3 +17,9 @@ uvx --from platformio pio run -d firmware -t upload -t monitor
 ```
 
 Press Ctrl+C to leave the log.
+
+## Screen design
+
+`src/screen.cpp` draws the screen. Its fonts, Bodoni Moda and Jost, are converted
+to bitmaps in `src/fonts/` by [`tools/make_fonts.py`](tools/make_fonts.py), which
+explains how to regenerate them.

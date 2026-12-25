@@ -16,4 +16,5 @@ e-paper display.
 
 ## License
 
-[MIT](LICENSE)
+[MIT](LICENSE), except the fonts in [`firmware/src/fonts/`](firmware/src/fonts/),
+which are under the SIL Open Font License 1.1.
