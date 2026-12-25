@@ -13,3 +13,7 @@ e-paper display.
 
 - [ ] Fit 10 kohm pull-up resistors on SDA and SCL, then raise `I2C_FREQUENCY_HZ`
       in [`firmware/src/main.cpp`](firmware/src/main.cpp) from 10 kHz to 100 kHz.
+
+## License
+
+[MIT](LICENSE)
