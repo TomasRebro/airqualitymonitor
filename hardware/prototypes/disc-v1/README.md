@@ -30,9 +30,9 @@ heat-set inserts (4.0 mm holes); the other screws go straight into the plastic
   export them.
 - [`disc_v1_assembly.step`](disc_v1_assembly.step): the whole assembly, for CAD
   programs. It includes simplified models of the electronics.
-- [`disc_lens_72mm.dxf`](disc_lens_72mm.dxf): the display window (28.4 mm square) in
-  the front lens, a 72 mm disc of 1.5 mm acrylic. **The 72 mm cutting outline is
-  missing** and has to be added before cutting.
+- [`disc_lens_72mm.dxf`](disc_lens_72mm.dxf): the front lens, a 72 mm disc of 1.5 mm
+  acrylic, in millimetres. Cut only the circle, on the `CUT` layer. The 28.4 mm square
+  marks the clear window in front of the display and must not be cut out.
 
 ## Space for the electronics
 
