@@ -21,10 +21,17 @@ The "Maison" design, drawn by the firmware's own code with sample values:
 Particulate matter is in µg/m³. Dashes mean the sensor doesn't have a value yet;
 CO2 can take up to 24 seconds after power-up.
 
+## Enclosure
+
+The first prototype, [Disc v1](hardware/prototypes/disc-v1/), is a 3D-printable 160 mm
+disc for a wall or a desk, with room for eight battery cells:
+
+![Exploded view of the Disc v1 enclosure](hardware/prototypes/disc-v1/disc_v1_exploded.png)
+
 ## Repository layout
 
 - [`firmware/`](firmware/): the ESP32 program, and how to build and flash it
-- [`hardware/`](hardware/): parts list and wiring
+- [`hardware/`](hardware/): parts list, wiring and enclosure prototypes
 - [`docs/`](docs/): images used in this README
 
 ## To do

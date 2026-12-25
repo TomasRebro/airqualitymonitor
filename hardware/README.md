@@ -15,6 +15,10 @@
 [adapter]: https://www.good-display.com/product/516.html
 [sensor]: https://sensirion.com/products/catalog/SEN63C
 
+## Enclosure prototypes
+
+- [Disc v1](prototypes/disc-v1/): a 160 mm disc for a wall or a desk
+
 ## Sensor wiring
 
 | SEN63C pin | ESP32-L       |
