@@ -4,6 +4,10 @@ An ESP32 air quality monitor. It reads CO2, temperature, humidity and particulat
 matter (PM1, PM2.5, PM4, PM10) from a Sensirion SEN63C and shows them on a 1.54"
 e-paper display.
 
+The goal is a monitor that runs for months on Li-ion batteries without charging.
+It isn't there yet: the current firmware keeps the sensor and the ESP32 running all
+the time, so for now it's best powered over USB.
+
 ## Screen
 
 The "Maison" design, drawn by the firmware's own code with sample values:
@@ -27,6 +31,9 @@ CO2 can take up to 24 seconds after power-up.
 
 - [ ] Fit 10 kohm pull-up resistors on SDA and SCL, then raise `I2C_FREQUENCY_HZ`
       in [`firmware/src/main.cpp`](firmware/src/main.cpp) from 10 kHz to 100 kHz.
+- [ ] Cut power use for battery operation: measure in short bursts, with the sensor
+      idle and the ESP32 in deep sleep in between.
+- [ ] Choose the Li-ion batteries and the charging and 3.3 V supply circuit.
 
 ## License
 
