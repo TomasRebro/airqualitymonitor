@@ -28,6 +28,9 @@ disc for a wall or a desk, with room for eight battery cells:
 
 ![Exploded view of the Disc v1 enclosure](hardware/prototypes/disc-v1/disc_v1_exploded.png)
 
+[Disc v2](hardware/prototypes/disc-v2/) is a smaller 130 mm version for the custom circuit
+board and four cells. It hasn't been printed yet.
+
 ## Repository layout
 
 - [`firmware/`](firmware/): the ESP32 program, and how to build and flash it

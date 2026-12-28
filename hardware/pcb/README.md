@@ -1,11 +1,13 @@
 # Circuit board
 
-One 31 x 40.6 mm board for the whole monitor, made in KiCad 10. It replaces the
-ready-made ESP32 board, the display adapter and a separate charger.
+One 36 x 80.4 mm board for the whole monitor, made in KiCad 10. It replaces the
+ready-made ESP32 board, the display adapter and a separate charger. Its shape fits the
+[Disc v2](../prototypes/disc-v2/) case: USB-C, the button and the antenna at the top edge,
+the display at the bottom.
 
 | Top | Bottom |
 | :---: | :---: |
-| <img src="monitor-top.png" width="380" alt="Top of the board: USB-C, battery and sensor connectors, charger, ESP32-C6, display and frontlight connectors, and button"> | <img src="monitor-bottom.png" width="380" alt="Bottom of the board with the connector labels"> |
+| <img src="monitor-top.png" width="300" alt="Top of the board: USB-C, battery and sensor connectors, charger, ESP32-C6, display and frontlight connectors, and button"> | <img src="monitor-bottom.png" width="300" alt="Bottom of the board with the connector labels"> |
 
 - **USB-C**: charges the batteries, flashes the firmware, shows logs and debugs.
 - **Charger**: BQ24074 for 18650 cells in parallel, with battery protection.
@@ -17,8 +19,8 @@ ready-made ESP32 board, the display adapter and a separate charger.
 See the [schematic](monitor-schematic.pdf), or open `monitor.kicad_pro` in KiCad.
 
 The ESP32-C6, the charger chip and the battery connector show as bare pads because KiCad
-has no 3D model for them. The antenna end of the ESP32-C6 sticks out about 6 mm past the
-right edge.
+has no 3D model for them. The antenna end of the ESP32-C6 sticks out about 5 mm past the
+board, next to the button.
 
 **This board has not been built or tested yet.** It passes KiCad's electrical and design
 rule checks. Order a small batch, and test one board on a single protected cell before
@@ -95,10 +97,12 @@ The frontlight has three LEDs in parallel (2.9 V typical). They run from 3.3 V t
 - Keep the antenna end clear of the batteries, metal and the display.
 - Keep the SEN63C away from this board. The charger gives off about 1 W at full speed,
   which would raise the temperature reading.
-- The USB-C port sits on the top edge and the button on the left edge, so the case needs an
-  opening at each.
-- There are two holes for M2 screws. Use a plastic screw in the one next to the antenna.
-- The Disc v1 enclosure was made for other boards, so its mounting points don't fit this.
+- Espressif recommends 15 mm of clear space around the antenna. On this board the USB-C
+  port is about 12 mm away and the button about 6 mm, so test the Wi-Fi range early. The
+  changed footprint is in `monitor.pretty`.
+- The USB-C port and the button face the top edge, so the case needs an opening for each.
+- There are three holes for M2 screws. The 4.3 mm hole is for the display frame's post.
+- [Disc v2](../prototypes/disc-v2/) is made for this board. Disc v1 was made for other boards.
 
 ## Ordering
 
@@ -106,7 +110,7 @@ The [`fab/`](fab/) folder has the Gerber files, parts list and part positions.
 
 | Setting             | Value                    |
 | ------------------- | ------------------------ |
-| Layers              | 4                        |
+| Layers              | 2                        |
 | Thickness           | 1.6 mm                   |
 | Smallest track, gap | 0.15 mm                  |
 | Smallest via        | 0.5 mm, with 0.3 mm hole |
