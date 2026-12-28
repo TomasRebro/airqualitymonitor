@@ -1,5 +1,8 @@
 # Hardware
 
+The parts and wiring below are for the current build, made from ready-made boards. Custom
+boards that replace them are in [Circuit boards](#circuit-boards).
+
 ## Parts
 
 | Part            | Model                                                            |
@@ -14,6 +17,11 @@
 [display]: https://www.good-display.com/product/257.html
 [adapter]: https://www.good-display.com/product/516.html
 [sensor]: https://sensirion.com/products/catalog/SEN63C
+
+## Circuit boards
+
+- [Charger and main board](pcb/): USB-C charging for 18650 cells, and an ESP32-C6 with
+  connectors for the sensor and display (**not built yet**)
 
 ## Enclosure prototypes
 

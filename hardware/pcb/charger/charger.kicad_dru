@@ -1,0 +1,5 @@
+(version 1)
+# The two locating holes of the USB4105 sit 0.19 mm from its own ground pads by design.
+(rule "USB-C connector locating holes"
+	(condition "A.memberOfFootprint('J1') && B.memberOfFootprint('J1')")
+	(constraint hole_clearance (min 0.19mm)))

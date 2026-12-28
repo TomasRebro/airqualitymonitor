@@ -1,3 +1,6 @@
 .DS_Store
 .pio/
 .vscode/
+*.kicad_prl
+*-backups/
+fp-info-cache
