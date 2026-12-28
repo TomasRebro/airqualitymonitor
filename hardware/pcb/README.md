@@ -1,16 +1,17 @@
 # Circuit board
 
-One 30.5 x 36.9 mm board for the whole monitor, made in KiCad 10. It replaces the
+One 31 x 40.6 mm board for the whole monitor, made in KiCad 10. It replaces the
 ready-made ESP32 board, the display adapter and a separate charger.
 
 | Top | Bottom |
 | :---: | :---: |
-| <img src="monitor-top.png" width="380" alt="Top of the board: USB-C, battery and sensor connectors, charger, ESP32-C6, display connector and button"> | <img src="monitor-bottom.png" width="380" alt="Bottom of the board with the connector labels"> |
+| <img src="monitor-top.png" width="380" alt="Top of the board: USB-C, battery and sensor connectors, charger, ESP32-C6, display and frontlight connectors, and button"> | <img src="monitor-bottom.png" width="380" alt="Bottom of the board with the connector labels"> |
 
 - **USB-C**: charges the batteries, flashes the firmware, shows logs and debugs.
 - **Charger**: BQ24074 for 18650 cells in parallel, with battery protection.
 - **Processor**: ESP32-C6-MINI-1, with a TPS63031 3.3 V supply.
-- **Connectors**: SEN63C sensor, GDEY0154D67 display and battery.
+- **Connectors**: SEN63C sensor, GDEY0154D67-FL04 display, its frontlight, and battery.
+- **Frontlight**: dimmed by the firmware, off by default.
 - **One button**: factory reset and recovery.
 
 See the [schematic](monitor-schematic.pdf), or open `monitor.kicad_pro` in KiCad.
@@ -38,6 +39,7 @@ debugs. The firmware needs a new board definition and these pins:
 | 6, 7   | SDA, SCL   | 4.7 kohm pull-ups fitted                                 |
 | 12, 13 | USB D-, D+ |                                                          |
 | 14     | FAST_CHG   | High charges at 0.9 A; low (default) stays within 0.5 A  |
+| 15     | FRONTLIGHT | High turns the frontlight on; PWM dims it                |
 | 18     | BUSY       | Display                                                  |
 | 19     | RES        | Display                                                  |
 | 20     | D/C        | Display                                                  |
@@ -76,16 +78,25 @@ debugs. The firmware needs a new board definition and these pins:
 | J2, battery | JST PH, 3-pin, 2 mm: 1 +, 2 NTC, 3 -       |
 | J3, SEN63C  | JST GH, 6-pin (GHR-06V-S), 1.25 mm         |
 | J4, display | The display's own 24-pin ribbon            |
+| J5, light   | The display's own 6-pin frontlight ribbon  |
 
-The display connector has its contacts at the bottom, so the ribbon goes in with its gold
-contacts facing the board. Pin 1 is marked on the back.
+J4 and J5 have their contacts at the bottom, so both ribbons go in with their gold contacts
+facing the board. For J4, pin 1 is marked on the back.
+
+J5's pins run in the opposite order to the ribbon's, because the ribbon is flipped when it
+goes in: J5 pins 1-2 are the cathode (K) and 5-6 the anode (A), as marked on the back.
+
+The frontlight has three LEDs in parallel (2.9 V typical). They run from 3.3 V through R25
+(15 ohm), which should give about 30 mA at full brightness. The manufacturer's maximum is
+45 mA, so measure the current before fitting a lower value for more light.
 
 ## Placement in an enclosure
 
 - Keep the antenna end clear of the batteries, metal and the display.
 - Keep the SEN63C away from this board. The charger gives off about 1 W at full speed,
   which would raise the temperature reading.
-- The USB-C port sits on the top edge, so that edge must reach the outside of the case.
+- The USB-C port sits on the top edge and the button on the left edge, so the case needs an
+  opening at each.
 - There are two holes for M2 screws. Use a plastic screw in the one next to the antenna.
 - The Disc v1 enclosure was made for other boards, so its mounting points don't fit this.
 

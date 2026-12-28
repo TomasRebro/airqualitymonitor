@@ -3,3 +3,7 @@
 (rule "USB-C connector locating holes"
 	(condition "A.memberOfFootprint('J1') && B.memberOfFootprint('J1')")
 	(constraint hole_clearance (min 0.19mm)))
+# Display and frontlight sockets sit close so both ribbons run straight. Their nearest pads are 0.35 mm apart, both ground.
+(rule "Display and frontlight connectors side by side"
+	(condition "(A.Reference == 'J4' && B.Reference == 'J5') || (A.Reference == 'J5' && B.Reference == 'J4')")
+	(constraint courtyard_clearance (min -0.8mm)))
