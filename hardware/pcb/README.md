@@ -1,0 +1,120 @@
+# Circuit board
+
+One 31 x 40.6 mm board for the whole monitor, made in KiCad 10. It replaces the
+ready-made ESP32 board, the display adapter and a separate charger.
+
+| Top | Bottom |
+| :---: | :---: |
+| <img src="monitor-top.png" width="380" alt="Top of the board: USB-C, battery and sensor connectors, charger, ESP32-C6, display and frontlight connectors, and button"> | <img src="monitor-bottom.png" width="380" alt="Bottom of the board with the connector labels"> |
+
+- **USB-C**: charges the batteries, flashes the firmware, shows logs and debugs.
+- **Charger**: BQ24074 for 18650 cells in parallel, with battery protection.
+- **Processor**: ESP32-C6-MINI-1, with a TPS63031 3.3 V supply.
+- **Connectors**: SEN63C sensor, GDEY0154D67-FL04 display, its frontlight, and battery.
+- **Frontlight**: dimmed by the firmware, off by default.
+- **One button**: factory reset and recovery.
+
+See the [schematic](monitor-schematic.pdf), or open `monitor.kicad_pro` in KiCad.
+
+The ESP32-C6, the charger chip and the battery connector show as bare pads because KiCad
+has no 3D model for them. The antenna end of the ESP32-C6 sticks out about 6 mm past the
+right edge.
+
+**This board has not been built or tested yet.** It passes KiCad's electrical and design
+rule checks. Order a small batch, and test one board on a single protected cell before
+connecting a large battery pack.
+
+## The ESP32-C6 needs a firmware change
+
+The current firmware is for the original ESP32, which has no USB of its own. The ESP32-C6
+has USB serial and JTAG built in, so the one USB-C port charges, flashes, shows logs and
+debugs. The firmware needs a new board definition and these pins:
+
+| GPIO   | Signal     | Notes                                                    |
+| ------ | ---------- | -------------------------------------------------------- |
+| 0      | VBAT_ADC   | Half the battery voltage                                 |
+| 1      | USB_PG_N   | Low when USB power is present                            |
+| 2, 9   | BUTTON     | Low when pressed                                         |
+| 3      | SEN_EN_N   | Low switches the sensor on; off by default               |
+| 6, 7   | SDA, SCL   | 4.7 kohm pull-ups fitted                                 |
+| 12, 13 | USB D-, D+ |                                                          |
+| 14     | FAST_CHG   | High charges at 0.9 A; low (default) stays within 0.5 A  |
+| 15     | FRONTLIGHT | High turns the frontlight on; PWM dims it                |
+| 18     | BUSY       | Display                                                  |
+| 19     | RES        | Display                                                  |
+| 20     | D/C        | Display                                                  |
+| 21     | CS         | Display                                                  |
+| 22     | SCK        | Display                                                  |
+| 23     | SDI        | Display                                                  |
+
+- GPIO 0 to 7 work in deep sleep, so the button and USB power can wake the chip.
+- A factory reset is up to the firmware, for example holding the button for 5 seconds.
+- The USB port disappears in deep sleep, so the firmware should stay awake while USB_PG_N
+  is low.
+- Holding the button while power is applied starts the chip's download mode, which
+  recovers a board that no longer flashes. With a battery connected, unplug it first, or
+  hold the button and briefly short the TP1 pad to ground.
+- Only set FAST_CHG high on a wall charger. A computer's port may allow just 0.5 A.
+
+## Batteries
+
+**Connect 18650 cells in parallel only (3.7 V), never in series.**
+
+- Charge the cells to the same voltage before joining them in parallel.
+- Fit a fuse in the lead of each pack.
+- Check the polarity against the `+` and `-` on the back of the board. Ready-made
+  JST PH leads come in both polarities, and there is no reverse protection.
+- After first connecting a battery, plug in USB once. The protection circuit can stay off
+  until then.
+- The protection disconnects at about 2.4 V, at 4.3 V and on a short circuit.
+- Eight cells (about 24 Ah) take over 2 days to charge at 0.5 A and over a day at 0.9 A.
+  The charger's 5-hour safety timer is off for this reason.
+- For temperature protection, fit a 10 kohm NTC on the middle pin and cut JP1.
+
+## Connectors
+
+| Connector   | Mates with                                 |
+| ----------- | ------------------------------------------ |
+| J2, battery | JST PH, 3-pin, 2 mm: 1 +, 2 NTC, 3 -       |
+| J3, SEN63C  | JST GH, 6-pin (GHR-06V-S), 1.25 mm         |
+| J4, display | The display's own 24-pin ribbon            |
+| J5, light   | The display's own 6-pin frontlight ribbon  |
+
+J4 and J5 have their contacts at the bottom, so both ribbons go in with their gold contacts
+facing the board. For J4, pin 1 is marked on the back.
+
+J5's pins run in the opposite order to the ribbon's, because the ribbon is flipped when it
+goes in: J5 pins 1-2 are the cathode (K) and 5-6 the anode (A), as marked on the back.
+
+The frontlight has three LEDs in parallel (2.9 V typical). They run from 3.3 V through R25
+(15 ohm), which should give about 30 mA at full brightness. The manufacturer's maximum is
+45 mA, so measure the current before fitting a lower value for more light.
+
+## Placement in an enclosure
+
+- Keep the antenna end clear of the batteries, metal and the display.
+- Keep the SEN63C away from this board. The charger gives off about 1 W at full speed,
+  which would raise the temperature reading.
+- The USB-C port sits on the top edge and the button on the left edge, so the case needs an
+  opening at each.
+- There are two holes for M2 screws. Use a plastic screw in the one next to the antenna.
+- The Disc v1 enclosure was made for other boards, so its mounting points don't fit this.
+
+## Ordering
+
+The [`fab/`](fab/) folder has the Gerber files, parts list and part positions.
+
+| Setting             | Value                    |
+| ------------------- | ------------------------ |
+| Layers              | 4                        |
+| Thickness           | 1.6 mm                   |
+| Smallest track, gap | 0.15 mm                  |
+| Smallest via        | 0.5 mm, with 0.3 mm hole |
+| Assembly            | Top side only            |
+
+- Check part rotations in the manufacturer's preview: their conventions differ from KiCad's.
+- Buy the FS8205A in the SOT-23-6 package with pins S1, D, S2, G2, D, G1. Other versions
+  exist with the same name.
+- Stock and prices haven't been checked.
+
+After changing the board, export the `fab/` files again.

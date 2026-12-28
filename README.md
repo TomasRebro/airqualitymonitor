@@ -31,7 +31,7 @@ disc for a wall or a desk, with room for eight battery cells:
 ## Repository layout
 
 - [`firmware/`](firmware/): the ESP32 program, and how to build and flash it
-- [`hardware/`](hardware/): parts list, wiring and enclosure prototypes
+- [`hardware/`](hardware/): parts list, wiring, circuit board and enclosure prototypes
 - [`docs/`](docs/): images used in this README
 
 ## To do
@@ -40,7 +40,9 @@ disc for a wall or a desk, with room for eight battery cells:
       in [`firmware/src/main.cpp`](firmware/src/main.cpp) from 10 kHz to 100 kHz.
 - [ ] Cut power use for battery operation: measure in short bursts, with the sensor
       idle and the ESP32 in deep sleep in between.
-- [ ] Choose the Li-ion batteries and the charging and 3.3 V supply circuit.
+- [ ] Build and test the [custom circuit board](hardware/pcb/), and move the firmware to its
+      ESP32-C6.
+- [ ] Choose the Li-ion batteries.
 
 ## License
 
