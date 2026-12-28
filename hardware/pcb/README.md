@@ -1,22 +1,27 @@
-# Circuit boards
+# Circuit board
 
-Two small boards joined by one 8-wire cable, made in KiCad 10:
+One 30.5 x 36.9 mm board for the whole monitor, made in KiCad 10. It replaces the
+ready-made ESP32 board, the display adapter and a separate charger.
 
-| Charger board, 24 x 21.3 mm | Main board, 30.5 x 26.2 mm |
+| Top | Bottom |
 | :---: | :---: |
-| <img src="charger/charger-top.png" width="380" alt="Charger board with USB-C, charger chip and battery connector"> | <img src="main/main-top.png" width="380" alt="Main board with ESP32-C6, sensor, display and charger connectors"> |
-| [Schematic](charger/charger-schematic.pdf) | [Schematic](main/main-schematic.pdf) |
+| <img src="monitor-top.png" width="380" alt="Top of the board: USB-C, battery and sensor connectors, charger, ESP32-C6, display connector and button"> | <img src="monitor-bottom.png" width="380" alt="Bottom of the board with the connector labels"> |
 
-- **Charger board**: USB-C, 18650 charger (BQ24074) and battery protection.
-- **Main board**: ESP32-C6-MINI-1, 3.3 V supply (TPS63031), one button, and connectors
-  for the SEN63C and the GDEY0154D67 display.
+- **USB-C**: charges the batteries, flashes the firmware, shows logs and debugs.
+- **Charger**: BQ24074 for 18650 cells in parallel, with battery protection.
+- **Processor**: ESP32-C6-MINI-1, with a TPS63031 3.3 V supply.
+- **Connectors**: SEN63C sensor, GDEY0154D67 display and battery.
+- **One button**: factory reset and recovery.
+
+See the [schematic](monitor-schematic.pdf), or open `monitor.kicad_pro` in KiCad.
 
 The ESP32-C6, the charger chip and the battery connector show as bare pads because KiCad
 has no 3D model for them. The antenna end of the ESP32-C6 sticks out about 6 mm past the
-right edge of the main board.
+right edge.
 
-**These boards have not been built or tested yet.** They pass KiCad's electrical and
-design rule checks. Order a small batch first.
+**This board has not been built or tested yet.** It passes KiCad's electrical and design
+rule checks. Order a small batch, and test one board on a single protected cell before
+connecting a large battery pack.
 
 ## The ESP32-C6 needs a firmware change
 
@@ -66,22 +71,11 @@ debugs. The firmware needs a new board definition and these pins:
 
 ## Connectors
 
-| Board   | Connector         | Mates with                                             |
-| ------- | ----------------- | ------------------------------------------------------ |
-| Charger | J2, battery       | JST PH, 3-pin: 1 +, 2 NTC, 3 -                         |
-| Both    | J3 to J1, cable   | JST SH, 8-pin, 1 mm                                    |
-| Main    | J2, SEN63C        | JST GH, 6-pin (GHR-06V-S), 1.25 mm                     |
-| Main    | J3, display       | The display's own 24-pin ribbon                        |
-
-The cable between the boards must join pin 1 to pin 1. Many ready-made JST SH cables are
-reversed, so check with a multimeter before connecting it:
-
-| Pin | Signal   | Pin | Signal   |
-| --- | -------- | --- | -------- |
-| 1   | VSYS     | 5   | GND      |
-| 2   | GND      | 6   | USB_PG_N |
-| 3   | USB D-   | 7   | FAST_CHG |
-| 4   | USB D+   | 8   | VBAT_SNS |
+| Connector   | Mates with                                 |
+| ----------- | ------------------------------------------ |
+| J2, battery | JST PH, 3-pin, 2 mm: 1 +, 2 NTC, 3 -       |
+| J3, SEN63C  | JST GH, 6-pin (GHR-06V-S), 1.25 mm         |
+| J4, display | The display's own 24-pin ribbon            |
 
 The display connector has its contacts at the bottom, so the ribbon goes in with its gold
 contacts facing the board. Pin 1 is marked on the back.
@@ -89,13 +83,15 @@ contacts facing the board. Pin 1 is marked on the back.
 ## Placement in an enclosure
 
 - Keep the antenna end clear of the batteries, metal and the display.
-- Keep the charger away from the SEN63C. It gets warm and would raise the readings.
-- Each board has two holes for M2 screws. Use a plastic screw next to the antenna.
-- The Disc v1 enclosure was made for other boards, so its mounting points don't fit these.
+- Keep the SEN63C away from this board. The charger gives off about 1 W at full speed,
+  which would raise the temperature reading.
+- The USB-C port sits on the top edge, so that edge must reach the outside of the case.
+- There are two holes for M2 screws. Use a plastic screw in the one next to the antenna.
+- The Disc v1 enclosure was made for other boards, so its mounting points don't fit this.
 
 ## Ordering
 
-Each board has a `fab/` folder with the Gerber files, parts list and part positions.
+The [`fab/`](fab/) folder has the Gerber files, parts list and part positions.
 
 | Setting             | Value                    |
 | ------------------- | ------------------------ |
@@ -110,4 +106,4 @@ Each board has a `fab/` folder with the Gerber files, parts list and part positi
   exist with the same name.
 - Stock and prices haven't been checked.
 
-After changing a board, export its `fab/` files again.
+After changing the board, export the `fab/` files again.

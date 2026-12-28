@@ -267,7 +267,7 @@
     "pinned_symbol_libs": []
   },
   "meta": {
-    "filename": "charger.kicad_pro",
+    "filename": "monitor.kicad_pro",
     "version": 3
   },
   "net_settings": {
@@ -313,8 +313,8 @@
     "legacy_lib_list": [],
     "top_level_sheets": [
       {
-        "filename": "charger.kicad_sch",
-        "name": "charger",
+        "filename": "monitor.kicad_sch",
+        "name": "monitor",
         "uuid": "00000000-0000-0000-0000-000000000000"
       }
     ]
