@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Maison air monitor</title>
+<meta name="claude:search" content="Landing page for Maison, a round e-paper air quality monitor for a wall or desk. Visitors choose a printed or an oak front, see the price change, and reserve one with a small refundable deposit. Large rendering of the disc on a dark brown wall, Bodoni type. A product pre-order or demand-test page.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,400;6..96,500&family=Jost:wght@400;500&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1d1614);--ink:light-dark(#1b1513,#f4efec);--soft:light-dark(#655a55,#b9aca6);--line:light-dark(#d9d2ce,#4a3d38);--wall:#3d2b26;--on:#fbf7f4;--oak:#d9ad74}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Jost,Futura,"Century Gothic",sans-serif;overflow-x:clip}
+h1,h2,.name,.price{font-family:"Bodoni Moda",Didot,"Bodoni MT",serif;font-weight:400;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(34px,4.4vw,52px)}h2{font-size:clamp(29px,3.2vw,40px);margin-bottom:18px}
+p{margin:0 0 14px;max-width:60ch}a{color:inherit}
+.band{padding:clamp(44px,6vw,88px) max(5vw,20px)}.in{max-width:1200px;margin:auto}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(28px,5vw,80px);align-items:center}
+.wall{background:var(--wall);color:var(--on)}
+#draft{background:var(--oak);color:#1b1513;padding:10px max(5vw,20px);font-size:15px}
+#draft[hidden]{display:none}
+header{display:flex;justify-content:space-between;align-items:baseline;padding-bottom:clamp(20px,3vw,40px)}
+.name{font-size:27px}
+.hero{padding-top:24px}
+.disc{width:100%;max-width:640px;margin:auto}.disc img{display:block;width:100%;height:auto}.disc img[hidden]{display:none}
+figure{margin:0}figcaption{font-size:14px;color:var(--soft);margin-top:12px}.wall figcaption{color:#d3c2ba;text-align:center}
+fieldset{border:0;padding:0;margin:26px 0 20px;display:grid;gap:10px}legend{padding:0 0 8px;font-weight:500}
+label{display:grid;grid-template-columns:22px 1fr auto;gap:12px;align-items:center;padding:13px 16px;border:1px solid #8b7068;cursor:pointer}
+label:has(:checked){border-color:var(--oak);box-shadow:inset 0 0 0 1px var(--oak)}
+label:has(:focus-visible),a:focus-visible,.btn:focus-visible{outline:3px solid var(--oak);outline-offset:3px}
+input{accent-color:var(--oak);width:19px;height:19px;margin:0}
+label small{display:block;font-size:15px;line-height:1.4;color:#d3c2ba}.price{font-size:27px}
+.btn{display:inline-block;border:0;background:var(--on);color:#1b1513;font:500 17px/1.2 Jost,Futura,sans-serif;padding:16px 26px;min-height:50px;text-decoration:none;cursor:pointer}
+.btn:hover{background:var(--oak)}
+.note{font-size:15px;color:#d3c2ba;margin-top:12px}.msg{min-height:1.5em;margin:12px 0 0;font-weight:500}
+.screen{width:100%;max-width:520px;display:block;image-rendering:pixelated;background:#fff}
+dl{margin:0}dl div{border-top:1px solid var(--line);padding:14px 0;display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr);gap:6px 20px}
+dt{font-weight:500}dd{margin:0;color:var(--soft)}
+.photo{width:100%;display:block}
+.facts{columns:2;column-gap:clamp(28px,5vw,80px)}.facts div{break-inside:avoid}
+footer{font-size:15px;color:var(--soft)}
+@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}.hero figure{order:-1}.disc{max-width:400px}.facts{columns:1}}
+@media(max-width:440px){dl div{grid-template-columns:minmax(0,1fr)}}
+</style></head><body>
+<p id="draft" hidden style="max-width:none;margin:0"></p>
+
+<section class="wall band hero"><div class="in">
+<header><span class="name">Maison</span><a href="#know">Before you reserve</a></header>
+<div class="two">
+<div>
+<h1>An air quality monitor worth hanging on the wall</h1>
+<p style="margin-top:18px">CO₂, fine particles, temperature and humidity, set in fine type on a paper-like screen. No glow, no app, no account.</p>
+<form id="pick"><fieldset><legend>Choose a front</legend>
+<label for="v-oak"><input type="radio" name="v" id="v-oak" value="oak" checked><span>Oak<small>Solid oak front on a black printed body</small></span><span class="price">€229</span></label>
+<label for="v-printed"><input type="radio" name="v" id="v-printed" value="printed"><span>Printed<small>3D-printed body in matte off-white</small></span><span class="price">€149</span></label>
+</fieldset></form>
+<a class="btn" data-go href="#know">Reserve with a €20 deposit</a>
+<p class="msg" data-msg role="status"></p>
+<p class="note">Maison isn't in production yet. Reservations decide whether it gets made. The deposit comes off the price and is refundable until yours ships.</p>
+</div>
+<figure>
+<div class="disc"><img id="g-oak" src="oak-130mm.webp" width="900" height="900" alt="Rendering of the oak version on a brown wall: a round oak front with a shallow dish around a black centre and a small e-paper screen, on a black body with a charging opening in the top edge"><img id="g-printed" src="printed-130mm.webp" width="900" height="900" alt="Rendering of the printed version on a brown wall: an off-white disc with a wider black centre, the same small e-paper screen and a charging opening in the top edge" hidden></div>
+<figcaption>Computer rendering with sample readings. <span id="dims">132 mm across, 50 mm deep.</span></figcaption>
+</figure>
+</div></div></section>
+
+<section class="band"><div class="in two">
+<figure><img class="screen" src="screen.png" alt="The screen: CO2 812 parts per million, 22.4 degrees Celsius, 41% humidity, PM1 3.1, PM2.5 4.6, PM4 5.0, PM10 5.2">
+<figcaption>The real screen design, enlarged, with sample readings.</figcaption></figure>
+<div><h2>Glance up and know when to open a window</h2>
+<p>E-paper reflects the light in the room, like a printed page. The readings update every 30 seconds.</p>
+<dl>
+<div><dt>CO₂</dt><dd>Builds up as people breathe in a closed room. The largest number, because it's the one you can act on.</dd></div>
+<div><dt>Particles</dt><dd>PM1 to PM10, in µg/m³. Cooking, candles and smoke from outside all raise them.</dd></div>
+<div><dt>Temperature</dt><dd>In degrees Celsius.</dd></div>
+<div><dt>Humidity</dt><dd>Relative humidity, in per cent.</dd></div>
+</dl></div>
+</div></section>
+
+<section class="wall band"><div class="in">
+<h2>What exists today, and what doesn't</h2>
+<div class="two" style="align-items:start;margin-bottom:32px">
+<p>The sensor, the screen and the software work together today, wired up from ready-made boards. The compact case shown here in parts, and the circuit board inside it, are designed but haven't been made yet.</p>
+<p>The oak front hasn't been made yet either. Real oak will look different from the rendering, because every piece has its own grain. The finished monitor may also change in size and detail. If it changes in a way you don't like, you can have your deposit back.</p>
+</div>
+<figure><img class="photo" src="exploded-130mm.jpg" width="1700" height="1000" style="height:auto" alt="Computer rendering of the printed version in parts, with the charging opening in the top edge of the shell">
+<figcaption>Computer rendering. From the front: lens, shell, screen, frame, circuit board, clamp, four battery cells above the air sensor, back plate, mounting ring.</figcaption></figure>
+</div></section>
+
+<section class="band" id="know"><div class="in">
+<h2>Before you reserve</h2>
+<dl class="facts">
+<div><dt>Deposit</dt><dd>€20, taken off the price. You pay the rest, plus shipping, only when yours is ready to ship.</dd></div>
+<div><dt>Refunds</dt><dd>In full, for any reason, until yours ships. If too few people reserve, it won't be made and every deposit goes back.</dd></div>
+<div><dt>Delivery</dt><dd id="when">No date yet. You'll get one before you're asked to pay the rest.</dd></div>
+<div><dt>Power</dt><dd>A USB-C cable, plugged into the top edge. Months on a battery is the goal, but it isn't there yet, so please don't reserve on that basis.</dd></div>
+<div><dt>Size</dt><dd>Oak: 132 mm across, 50 mm deep. Printed: 130 mm across, 43 mm deep. Both hang on a wall or stand on a desk.</dd></div>
+<div><dt>Connection</dt><dd>None. It has no Wi-Fi, app or account, and your readings stay on the screen.</dd></div>
+<div><dt>Safety</dt><dd>It isn't a smoke alarm or a carbon monoxide alarm, and it isn't a medical device.</dd></div>
+<div><dt>Seller</dt><dd id="who">To be added before reservations open.</dd></div>
+</dl>
+<p style="margin:34px 0 0"><a class="btn" data-go href="#know" style="background:var(--ink);color:var(--bg)">Reserve with a €20 deposit</a></p>
+<p class="msg" data-msg role="status"></p>
+</div></section>
+<footer class="band" style="padding-top:0"><div class="in">Maison, an e-paper air quality monitor.</div></footer>
+
+<script>
+{
+// Fill these in to open reservations. The orange draft bar disappears once all are set.
+const SETUP = {
+  payOak: '',      // payment link for the oak deposit
+  payPrinted: '',  // payment link for the printed deposit
+  seller: '',      // legal name and address of the seller
+  contact: '',     // email address for questions and refunds
+};
+const missing = Object.entries({payOak:'oak payment link', payPrinted:'printed payment link', seller:'seller name', contact:'contact address'}).filter(([k]) => !SETUP[k]).map(x => x[1]);
+const $ = id => document.getElementById(id), open = !missing.length;
+if (!open) { $('draft').hidden = false; $('draft').textContent = 'Draft. Reservations are closed. Still needed: ' + missing.join(', ') + '.'; }
+else $('who').textContent = SETUP.seller + '. Questions and refunds: ' + SETUP.contact;
+const buttons = [...document.querySelectorAll('[data-go]')], msgs = [...document.querySelectorAll('[data-msg]')];
+const show = () => {
+  const oak = $('v-oak').checked;
+  $('g-oak').hidden = !oak; $('g-printed').hidden = oak;
+  $('dims').textContent = oak ? '132 mm across, 50 mm deep.' : '130 mm across, 43 mm deep.';
+  buttons.forEach(b => { b.textContent = `Reserve the ${oak ? 'oak' : 'printed'} one, €20 deposit`; if (open) b.href = oak ? SETUP.payOak : SETUP.payPrinted; });
+  msgs.forEach(m => m.textContent = '');
+};
+$('pick').addEventListener('change', show);
+$('pick').addEventListener('submit', e => e.preventDefault());
+buttons.forEach((b, i) => b.addEventListener('click', e => { if (!open) { e.preventDefault(); msgs[i].textContent = "Reservations aren't open yet. Nothing was charged."; } }));
+show();
+}
+</script>
+</body></html>
