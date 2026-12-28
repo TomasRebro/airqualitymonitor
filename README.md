@@ -35,6 +35,7 @@ board and four cells. It hasn't been printed yet.
 
 - [`firmware/`](firmware/): the ESP32 program, and how to build and flash it
 - [`hardware/`](hardware/): parts list, wiring, circuit board and enclosure prototypes
+- [`landing/`](landing/): draft page to test interest in the monitor. Reservations are closed
 - [`docs/`](docs/): images used in this README
 
 ## To do

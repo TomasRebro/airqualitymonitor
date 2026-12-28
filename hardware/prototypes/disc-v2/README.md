@@ -59,9 +59,34 @@ Connect all the cells in parallel only. See [Batteries](../../pcb/README.md#batt
 - **Display ribbons:** they are short and set where the board sits behind the display. Check
   that they reach before printing the core.
 
+## Oak front
+
+![Rendering of the oak front on a wall](disc_oak_front.jpg)
+
+An 8 mm oak disc on a black printed carrier, which replaces the shell. With it, the disc is
+132 mm across and 50 mm deep. **It hasn't been made yet**; the fit is checked only in the CAD
+model.
+
+| File                                                           | Part                                 |
+| -------------------------------------------------------------- | ------------------------------------ |
+| [`disc_oak_1_front_drawing.pdf`](disc_oak_1_front_drawing.pdf) | Oak front, drawing for a wood turner |
+| [`disc_oak_1_front.step`](disc_oak_1_front.step)               | Oak front, for CNC (also as `.stl`)  |
+| [`disc_oak_2_carrier.stl`](disc_oak_2_carrier.stl)             | Printed carrier                      |
+| [`disc_oak_lens_56mm.dxf`](disc_oak_lens_56mm.dxf)             | Lens, 1.5 mm acrylic                 |
+
+You also need six 3 x 8 mm pan-head wood screws. Follow the steps for the
+[Disc v1 oak front](../disc-v1/README.md#making-it), with these differences:
+
+- The oak is 8 mm thick and the pilot holes are 6.2 mm deep.
+- Tighten the top and bottom screws. Leave the four at the sides just loose enough to slide.
+- For a 4-point change in moisture content, the wood moves about 1.0 mm over the full width
+  if it's quarter-sawn, or 1.9 mm if it's flat-sawn.
+
 ## Source
 
 - [`disc_v2.py`](disc_v2.py): the design, written with
   [CadQuery](https://github.com/CadQuery/cadquery). Running it exports the files again.
 - [`disc_v2_assembly.step`](disc_v2_assembly.step): the whole assembly with simplified
   electronics, for CAD programs.
+- [`disc_v2_oak.py`](disc_v2_oak.py): the oak front. It checks for collisions, then exports
+  the files. [`disc_v2_oak_drawing.py`](disc_v2_oak_drawing.py) makes the drawing.
