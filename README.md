@@ -23,13 +23,19 @@ CO2 can take up to 24 seconds after power-up.
 
 ## Enclosure
 
-The first prototype, [Disc v1](hardware/prototypes/disc-v1/), is a 3D-printable 160 mm
-disc for a wall or a desk, with room for eight battery cells:
+[Disc v2](hardware/prototypes/disc-v2/) is a 3D-printable disc for a wall or a desk, 130 mm
+across and 43 mm deep. It holds the custom [circuit board](hardware/pcb/) and four 18650
+battery cells, and charges over USB-C through the top edge:
 
-![Exploded view of the Disc v1 enclosure](hardware/prototypes/disc-v1/disc_v1_exploded.png)
+![Exploded view of the Disc v2 enclosure](hardware/prototypes/disc-v2/disc_v2_exploded.png)
 
-[Disc v2](hardware/prototypes/disc-v2/) is a smaller 130 mm version for the custom circuit
-board and four cells. It hasn't been printed yet.
+An [oak front](hardware/prototypes/disc-v2/README.md#oak-front) can replace the printed shell.
+The disc is then 132 mm across and 50 mm deep:
+
+<img src="hardware/prototypes/disc-v2/disc_oak_front.jpg" width="600" alt="Rendering of Disc v2 with the oak front on a wall">
+
+The case, the oak front and the board haven't been made yet. The larger
+[Disc v1](hardware/prototypes/disc-v1/) was designed for the ready-made boards and eight cells.
 
 ## Repository layout
 
