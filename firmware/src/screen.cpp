@@ -13,8 +13,12 @@
 
 namespace {
 
-constexpr uint16_t INK = 0x0000;
-constexpr uint16_t PAPER = 0xFFFF;
+constexpr uint16_t BLACK = 0x0000;
+constexpr uint16_t WHITE = 0xFFFF;
+// startScreen() swaps these when the battery is critical.
+uint16_t ink = BLACK;
+uint16_t paper = WHITE;
+
 constexpr int16_t SIZE = 200;
 constexpr int16_t CENTER = SIZE / 2;
 
@@ -66,7 +70,7 @@ void drawCentered(Adafruit_GFX& gfx, const GFXfont& font, const char* text,
 }
 
 void drawUnknown(Adafruit_GFX& gfx, int16_t center, int16_t y, int16_t width) {
-  gfx.fillRect(center - width / 2, y, width, width > 12 ? 2 : 1, INK);
+  gfx.fillRect(center - width / 2, y, width, width > 12 ? 2 : 1, ink);
 }
 
 // A rectangular border whose corners are scooped out by a circle.
@@ -82,10 +86,10 @@ void drawFrame(Adafruit_GFX& gfx, int16_t inset, int16_t radius,
 
       const int16_t left = inset + x, right = SIZE - 1 - left;
       const int16_t top = inset + y, bottom = SIZE - 1 - top;
-      gfx.drawPixel(left, top, INK);
-      gfx.drawPixel(right, top, INK);
-      gfx.drawPixel(left, bottom, INK);
-      gfx.drawPixel(right, bottom, INK);
+      gfx.drawPixel(left, top, ink);
+      gfx.drawPixel(right, top, ink);
+      gfx.drawPixel(left, bottom, ink);
+      gfx.drawPixel(right, bottom, ink);
     }
   }
 }
@@ -93,21 +97,89 @@ void drawFrame(Adafruit_GFX& gfx, int16_t inset, int16_t radius,
 // A horizontal line with a small diamond in the middle.
 void drawOrnament(Adafruit_GFX& gfx, int16_t y) {
   constexpr int16_t HALF_WIDTH = 78, GAP = 7, DIAMOND = 3;
-  gfx.drawFastHLine(CENTER - HALF_WIDTH, y, HALF_WIDTH - GAP, INK);
-  gfx.drawFastHLine(CENTER + GAP + 1, y, HALF_WIDTH - GAP, INK);
+  gfx.drawFastHLine(CENTER - HALF_WIDTH, y, HALF_WIDTH - GAP, ink);
+  gfx.drawFastHLine(CENTER + GAP + 1, y, HALF_WIDTH - GAP, ink);
   for (int16_t row = -DIAMOND; row <= DIAMOND; row++) {
     const int16_t half = DIAMOND - abs(row);
-    gfx.drawFastHLine(CENTER - half, y + row, 2 * half + 1, INK);
+    gfx.drawFastHLine(CENTER - half, y + row, 2 * half + 1, ink);
   }
 }
 
-void startScreen(Adafruit_GFX& gfx) {
-  gfx.fillScreen(PAPER);
-  gfx.setTextColor(INK);
+// A battery outline of the given size, filled from the left.
+void drawGauge(Adafruit_GFX& gfx, int16_t x, int16_t y, int16_t width,
+               int16_t height, int16_t border, int percent, uint16_t color) {
+  const int16_t inset = border + 1;
+  const int16_t fill = ((width - 2 * inset) * percent + 50) / 100;
+  for (int16_t i = 0; i < border; i++) {
+    gfx.drawRect(x + i, y + i, width - 2 * i, height - 2 * i, color);
+  }
+  gfx.fillRect(x + width, y + height / 3, border + 1, height - height / 3 * 2,
+               color);
+  gfx.fillRect(x + inset, y + inset, fill, height - 2 * inset, color);
+}
+
+void drawBolt(Adafruit_GFX& gfx, int16_t x, int16_t y) {
+  static const uint8_t BOLT[] PROGMEM = {0x08, 0x18, 0x30, 0x70, 0xFE, 0x1C,
+                                         0x18, 0x30, 0x20};
+  gfx.drawBitmap(x, y, BOLT, 7, 9, ink);
+}
+
+// The battery sits in a gap in the bottom of the frame. When it needs charging
+// the gap becomes a black plaque with a request.
+void drawBattery(Adafruit_GFX& gfx, const Battery& battery) {
+  constexpr int16_t MIDDLE = 194;  // Between the two lines of the frame.
+  constexpr int16_t WIDTH = 17, HEIGHT = 9;
+  const auto clearFrame = [&](int16_t width) {
+    gfx.fillRect(CENTER - width / 2, MIDDLE - 5, width, 11, paper);
+  };
+
+  switch (battery.state) {
+    case BatteryState::None:
+    case BatteryState::Empty:  // Has its own screen.
+      return;
+    case BatteryState::UsbPower:
+      clearFrame(17);
+      drawBolt(gfx, CENTER - 3, MIDDLE - 4);
+      return;
+    case BatteryState::Normal:
+      clearFrame(29);
+      drawGauge(gfx, CENTER - WIDTH / 2 - 1, MIDDLE - HEIGHT / 2, WIDTH, HEIGHT,
+                1, battery.percent, ink);
+      return;
+    case BatteryState::Low:
+    case BatteryState::Critical: {
+      constexpr int16_t GAP = 6, PADDING = 7, PLAQUE_HEIGHT = 13;
+      const char* text =
+          battery.state == BatteryState::Low ? "CHARGE SOON" : "CHARGE NOW";
+      const int16_t content =
+          WIDTH + 2 + GAP + measure(gfx, Jost10, text).width;
+      const int16_t width = content + 2 * PADDING;
+      const int16_t left = CENTER - width / 2;
+      const int16_t top = SIZE - 1 - PLAQUE_HEIGHT;
+      gfx.fillRect(left, top, width, PLAQUE_HEIGHT, ink);
+      drawGauge(gfx, left + PADDING, top + 2, WIDTH, HEIGHT, 1, battery.percent,
+                paper);
+      gfx.setTextColor(paper);
+      drawText(gfx, Jost10, text, left + PADDING + WIDTH + 2 + GAP, top + 10);
+      gfx.setTextColor(ink);
+      return;
+    }
+  }
+}
+
+void startScreen(Adafruit_GFX& gfx, const Battery& battery) {
+  // White on black stands out across a room and hides no readings.
+  const bool inverted = battery.state == BatteryState::Critical;
+  ink = inverted ? WHITE : BLACK;
+  paper = inverted ? BLACK : WHITE;
+
+  gfx.fillScreen(paper);
+  gfx.setTextColor(ink);
   gfx.setTextSize(1);
   gfx.setTextWrap(false);
   drawFrame(gfx, 3, 9, 2);
   drawFrame(gfx, 7, 9, 1);
+  drawBattery(gfx, battery);
 }
 
 void drawCo2(Adafruit_GFX& gfx, int16_t co2) {
@@ -135,7 +207,7 @@ void drawTemperature(Adafruit_GFX& gfx, int16_t raw, int16_t center) {
     const int16_t width = measure(gfx, BodoniModa27, value.text).width;
     const int16_t x = center - (width + GAP + 2 * RING + 1) / 2;
     drawText(gfx, BodoniModa27, value.text, x, 129);
-    gfx.drawCircle(x + width + GAP + RING, 113, RING, INK);
+    gfx.drawCircle(x + width + GAP + RING, 113, RING, ink);
   } else {
     drawUnknown(gfx, center, 120, 10);
   }
@@ -187,22 +259,32 @@ void drawPmRow(Adafruit_GFX& gfx, const Readings& readings) {
 
 }  // namespace
 
-void drawReadings(Adafruit_GFX& gfx, const Readings& readings) {
-  startScreen(gfx);
+void drawReadings(Adafruit_GFX& gfx, const Readings& readings,
+                  const Battery& battery) {
+  startScreen(gfx, battery);
   drawCo2(gfx, readings.co2);
   drawOrnament(gfx, 103);
 
   drawTemperature(gfx, readings.temperature, 58);
-  gfx.drawFastVLine(CENTER, 112, 30, INK);
+  gfx.drawFastVLine(CENTER, 112, 30, ink);
   drawHumidity(gfx, readings.humidity, 143);
-  gfx.drawFastHLine(22, 149, 157, INK);
+  gfx.drawFastHLine(22, 149, 157, ink);
 
   drawPmRow(gfx, readings);
 }
 
-void drawSensorError(Adafruit_GFX& gfx) {
-  startScreen(gfx);
+void drawSensorError(Adafruit_GFX& gfx, const Battery& battery) {
+  startScreen(gfx, battery);
   drawCentered(gfx, Jost13, "NO SENSOR", CENTER, 88);
   drawOrnament(gfx, 101);
   drawCentered(gfx, Jost10, "CHECK THE WIRING", CENTER, 119);
+}
+
+void drawBatteryEmpty(Adafruit_GFX& gfx) {
+  startScreen(gfx, {BatteryState::Empty, 0});
+  drawGauge(gfx, CENTER - 29, 42, 54, 28, 2, 0, ink);
+  drawCentered(gfx, Jost13, "BATTERY EMPTY", CENTER, 102);
+  drawOrnament(gfx, 115);
+  drawCentered(gfx, Jost10, "READINGS HAVE STOPPED", CENTER, 133);
+  drawCentered(gfx, Jost10, "PLUG IN USB-C", CENTER, 149);
 }

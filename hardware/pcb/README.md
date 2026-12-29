@@ -49,6 +49,8 @@ debugs. The firmware needs a new board definition and these pins:
 | 22     | SCK        | Display                                                  |
 | 23     | SDI        | Display                                                  |
 
+- For the [battery indicator](../../firmware/README.md#battery-indicator), set
+  `BATTERY_ADC` and `USB_POWER_N` in the firmware to GPIO 0 and 1.
 - GPIO 0 to 7 work in deep sleep, so the button and USB power can wake the chip.
 - A factory reset is up to the firmware, for example holding the button for 5 seconds.
 - The USB port disappears in deep sleep, so the firmware should stay awake while USB_PG_N

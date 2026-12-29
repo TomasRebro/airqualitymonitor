@@ -5,7 +5,9 @@
 #include <GxEPD2_BW.h>
 #include <SensirionI2cSen63c.h>
 #include <Wire.h>
+#include <esp_sleep.h>
 
+#include "battery.h"
 #include "screen.h"
 
 // Wiring fixed by the ESP32-L board, taken from Good Display's own example:
@@ -25,6 +27,11 @@ constexpr int I2C_SCL = 22;
 // resistors are in place.
 constexpr uint32_t I2C_FREQUENCY_HZ = 10000;
 
+// The ESP32-L can't measure a battery, so no indicator is shown. On the custom
+// board (hardware/pcb) set these to 0 and 1.
+constexpr int BATTERY_ADC = -1;  // Half the battery voltage.
+constexpr int USB_POWER_N = -1;  // Low when USB power is present.
+
 constexpr uint32_t READ_INTERVAL_MS = 5000;
 constexpr uint32_t DRAW_INTERVAL_MS = 30000;
 // Partial refreshes don't flicker but leave ghosting, so clear it regularly.
@@ -33,6 +40,7 @@ constexpr int DRAWS_PER_FULL_REFRESH = 10;
 GxEPD2_BW<GxEPD2_154_GDEY0154D67, GxEPD2_154_GDEY0154D67::HEIGHT> display(
     GxEPD2_154_GDEY0154D67(EPD_CS, EPD_DC, EPD_RES, EPD_BUSY));
 SensirionI2cSen63c sensor;
+BatteryTracker batteryTracker;
 
 bool sensorRunning = false;
 
@@ -86,10 +94,50 @@ void logReadings(const Readings& r) {
       formatPm(r.pm10).c_str());
 }
 
-// Draws one screen, using a full refresh every DRAWS_PER_FULL_REFRESH draws.
+#ifdef BATTERY_DEMO
+// Steps through the battery screens, with the sensor's real readings.
+constexpr uint32_t DEMO_STEP_MS = 30000;
+constexpr Battery DEMO_STEPS[] = {
+    {BatteryState::Normal, 70}, {BatteryState::Low, 12},
+    {BatteryState::Critical, 4}, {BatteryState::Empty, 0},
+    {BatteryState::UsbPower, 0},
+};
+constexpr int DEMO_STEP_COUNT = sizeof(DEMO_STEPS) / sizeof(DEMO_STEPS[0]);
+RTC_DATA_ATTR int demoStep = 0;  // Survives the sleep in the empty step.
+
+void nextDemoStep() { demoStep = (demoStep + 1) % DEMO_STEP_COUNT; }
+
+Battery readBattery() {
+  static uint32_t stepStart = millis();
+  if (millis() - stepStart >= DEMO_STEP_MS) {
+    nextDemoStep();
+    stepStart = millis();
+  }
+  Serial.printf("Battery demo, step %d of %d\n", demoStep + 1, DEMO_STEP_COUNT);
+  return DEMO_STEPS[demoStep];
+}
+#else
+Battery readBattery() {
+  if (BATTERY_ADC < 0) return {};
+  constexpr int SAMPLES = 16;
+  int sum = 0;
+  for (int i = 0; i < SAMPLES; i++) sum += analogReadMilliVolts(BATTERY_ADC);
+  const int millivolts = 2 * sum / SAMPLES;
+  const bool usbPower = digitalRead(USB_POWER_N) == LOW;
+  const Battery battery = batteryTracker.update(millivolts, usbPower);
+  Serial.printf("Battery %d mV, about %d%%%s\n", millivolts,
+                usbPower ? batteryPercent(millivolts) : battery.percent,
+                usbPower ? ", on USB power" : "");
+  return battery;
+}
+#endif
+
+// Draws one screen, using a full refresh every DRAWS_PER_FULL_REFRESH draws or
+// when asked to.
 template <typename DrawContent>
-void refreshDisplay(DrawContent drawContent) {
+void refreshDisplay(DrawContent drawContent, bool fullRefresh = false) {
   static int drawCount = 0;
+  if (fullRefresh) drawCount = 0;
   if (drawCount++ % DRAWS_PER_FULL_REFRESH == 0) {
     display.setFullWindow();
   } else {
@@ -103,6 +151,24 @@ void refreshDisplay(DrawContent drawContent) {
   display.powerOff();
 }
 
+// E-paper keeps its last image without power, so an empty monitor would go on
+// showing old readings. Replace them, then sleep until USB is plugged in.
+void stopUntilCharged() {
+  Serial.println("Battery empty, sleeping until USB is plugged in");
+  refreshDisplay([] { drawBatteryEmpty(display); }, true);
+  display.hibernate();
+  if (sensorRunning) succeeded("stop", sensor.stopMeasurement());
+  Serial.flush();
+#ifdef BATTERY_DEMO
+  nextDemoStep();  // Wake up as if USB had been plugged in.
+  esp_sleep_enable_timer_wakeup(DEMO_STEP_MS * 1000ULL);
+#elif SOC_GPIO_SUPPORT_DEEPSLEEP_WAKEUP  // The ESP32-C6, not the ESP32.
+  esp_deep_sleep_enable_gpio_wakeup(1ULL << USB_POWER_N,
+                                    ESP_GPIO_WAKEUP_GPIO_LOW);
+#endif
+  esp_deep_sleep_start();  // Waking up restarts the program.
+}
+
 void setup() {
   Serial.begin(115200);
   Serial.println("\nAir quality monitor starting");
@@ -110,6 +176,8 @@ void setup() {
   // 115200 turns on GxEPD2's diagnostics, including "Busy Timeout!".
   display.init(115200, true, 10, false);
   display.setRotation(0);
+
+  if (USB_POWER_N >= 0) pinMode(USB_POWER_N, INPUT);
 
   Wire.begin(I2C_SDA, I2C_SCL, I2C_FREQUENCY_HZ);
   Serial.printf("I2C running at %u Hz\n", Wire.getClock());
@@ -121,6 +189,13 @@ void loop() {
   static bool readingsShown = false;
   static bool co2Shown = false;
   static uint32_t lastDraw = 0;
+  static BatteryState batteryShown = BatteryState::None;
+
+  const Battery battery = readBattery();
+  if (battery.state == BatteryState::Empty) stopUntilCharged();
+  // Show a new battery state at once, for example when USB is plugged in. The
+  // flicker of a full refresh also draws the eye to a warning.
+  const bool batteryChanged = battery.state != batteryShown;
 
   Readings readings;
   if (!sensorRunning) {
@@ -130,16 +205,22 @@ void loop() {
   if (sensorRunning) sensorRunning = readSensor(readings);
 
   if (!sensorRunning) {
-    if (!errorShown) refreshDisplay([] { drawSensorError(display); });
+    if (!errorShown || batteryChanged) {
+      refreshDisplay([&battery] { drawSensorError(display, battery); },
+                     batteryChanged);
+      batteryShown = battery.state;
+    }
     errorShown = true;
     readingsShown = false;
   } else {
     logReadings(readings);
     const bool co2Known = readings.co2 != UNKNOWN_INT16;
     // Draw early when CO2 first arrives instead of showing "--" for 30 s.
-    if (!readingsShown || (co2Known && !co2Shown) ||
+    if (!readingsShown || batteryChanged || (co2Known && !co2Shown) ||
         millis() - lastDraw >= DRAW_INTERVAL_MS) {
-      refreshDisplay([&readings] { drawReadings(display, readings); });
+      refreshDisplay(
+          [&] { drawReadings(display, readings, battery); }, batteryChanged);
+      batteryShown = battery.state;
       lastDraw = millis();
       readingsShown = true;
       co2Shown = co2Known;

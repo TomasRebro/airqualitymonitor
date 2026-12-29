@@ -4,6 +4,8 @@
 
 #include <Adafruit_GFX.h>
 
+#include "battery.h"
+
 // Raw values the SEN63C returns while a reading is unknown. CO2 stays unknown
 // for up to 24 s after the measurement starts.
 constexpr uint16_t UNKNOWN_PM = 0xFFFF;
@@ -16,5 +18,7 @@ struct Readings {
   int16_t co2;                     // ppm
 };
 
-void drawReadings(Adafruit_GFX& gfx, const Readings& readings);
-void drawSensorError(Adafruit_GFX& gfx);
+void drawReadings(Adafruit_GFX& gfx, const Readings& readings,
+                  const Battery& battery);
+void drawSensorError(Adafruit_GFX& gfx, const Battery& battery);
+void drawBatteryEmpty(Adafruit_GFX& gfx);

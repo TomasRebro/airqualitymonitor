@@ -21,6 +21,24 @@ The "Maison" design, drawn by the firmware's own code with sample values:
 Particulate matter is in µg/m³. Dashes mean the sensor doesn't have a value yet;
 CO2 can take up to 24 seconds after power-up.
 
+### Battery
+
+The battery stays out of the way until it needs charging:
+
+| Running on the battery | On USB power |
+| :---: | :---: |
+| <img src="docs/screens/battery-normal.png" width="300" alt="The typical readings with a small battery gauge set into the bottom of the frame"> | <img src="docs/screens/battery-usb.png" width="300" alt="The same screen with a small lightning bolt instead of the gauge"> |
+| **Low, about 15%** | **Critical, about 5%** |
+| <img src="docs/screens/battery-low.png" width="300" alt="The gauge has become a black plaque that says Charge soon"> | <img src="docs/screens/battery-critical.png" width="300" alt="The whole screen is white on black, with a white plaque that says Charge now"> |
+| **Empty** | |
+| <img src="docs/screens/battery-empty.png" width="300" alt="An empty battery, Battery empty, readings have stopped, plug in USB-C"> | |
+
+E-paper keeps its last image without power. The monitor therefore replaces the readings
+before it shuts down, so it never goes on showing old air quality.
+
+The current build has no way to measure a battery, so it shows none of this. The indicator
+needs the custom [circuit board](hardware/pcb/) and hasn't been tested on a real battery.
+
 ## Enclosure
 
 [Disc v2](hardware/prototypes/disc-v2/) is a 3D-printable disc for a wall or a desk, 130 mm
