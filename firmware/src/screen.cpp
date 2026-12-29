@@ -1,8 +1,11 @@
+// The screen for the square 1.54" display, 200x200 pixels.
+#ifndef ROUND_SCREEN
+
 #include "screen.h"
 
 #include <math.h>
-#include <stdio.h>
 
+#include "drawing.h"
 #include "fonts/BodoniModa15.h"
 #include "fonts/BodoniModa19.h"
 #include "fonts/BodoniModa27.h"
@@ -13,65 +16,8 @@
 
 namespace {
 
-constexpr uint16_t BLACK = 0x0000;
-constexpr uint16_t WHITE = 0xFFFF;
-// startScreen() swaps these when the battery is critical.
-uint16_t ink = BLACK;
-uint16_t paper = WHITE;
-
 constexpr int16_t SIZE = 200;
 constexpr int16_t CENTER = SIZE / 2;
-
-// A measured value as text. Empty while the sensor doesn't know it yet.
-struct Value {
-  char text[12] = "";
-  bool known() const { return text[0] != '\0'; }
-};
-
-Value makeValue(bool known, float number, int decimals) {
-  Value value;
-  if (known) {
-    // Three digits or more leave no room for decimals.
-    if (fabsf(number) >= 99.95f) decimals = 0;
-    snprintf(value.text, sizeof(value.text), "%.*f", decimals, number);
-  }
-  return value;
-}
-
-Value pmValue(uint16_t raw) {
-  return makeValue(raw != UNKNOWN_PM, raw / 10.0f, 1);
-}
-
-struct Extent {
-  int16_t left;  // offset of the first inked pixel from the cursor
-  int16_t width;
-};
-
-Extent measure(Adafruit_GFX& gfx, const GFXfont& font, const char* text) {
-  int16_t left, top;
-  uint16_t width, height;
-  gfx.setFont(&font);
-  gfx.getTextBounds(text, 0, 0, &left, &top, &width, &height);
-  return {left, static_cast<int16_t>(width)};
-}
-
-// Draws text whose first inked pixel is at x.
-void drawText(Adafruit_GFX& gfx, const GFXfont& font, const char* text,
-              int16_t x, int16_t baseline) {
-  const Extent extent = measure(gfx, font, text);
-  gfx.setCursor(x - extent.left, baseline);
-  gfx.print(text);
-}
-
-void drawCentered(Adafruit_GFX& gfx, const GFXfont& font, const char* text,
-                  int16_t center, int16_t baseline) {
-  const int16_t width = measure(gfx, font, text).width;
-  drawText(gfx, font, text, center - width / 2, baseline);
-}
-
-void drawUnknown(Adafruit_GFX& gfx, int16_t center, int16_t y, int16_t width) {
-  gfx.fillRect(center - width / 2, y, width, width > 12 ? 2 : 1, ink);
-}
 
 // A rectangular border whose corners are scooped out by a circle.
 void drawFrame(Adafruit_GFX& gfx, int16_t inset, int16_t radius,
@@ -92,36 +38,6 @@ void drawFrame(Adafruit_GFX& gfx, int16_t inset, int16_t radius,
       gfx.drawPixel(right, bottom, ink);
     }
   }
-}
-
-// A horizontal line with a small diamond in the middle.
-void drawOrnament(Adafruit_GFX& gfx, int16_t y) {
-  constexpr int16_t HALF_WIDTH = 78, GAP = 7, DIAMOND = 3;
-  gfx.drawFastHLine(CENTER - HALF_WIDTH, y, HALF_WIDTH - GAP, ink);
-  gfx.drawFastHLine(CENTER + GAP + 1, y, HALF_WIDTH - GAP, ink);
-  for (int16_t row = -DIAMOND; row <= DIAMOND; row++) {
-    const int16_t half = DIAMOND - abs(row);
-    gfx.drawFastHLine(CENTER - half, y + row, 2 * half + 1, ink);
-  }
-}
-
-// A battery outline of the given size, filled from the left.
-void drawGauge(Adafruit_GFX& gfx, int16_t x, int16_t y, int16_t width,
-               int16_t height, int16_t border, int percent, uint16_t color) {
-  const int16_t inset = border + 1;
-  const int16_t fill = ((width - 2 * inset) * percent + 50) / 100;
-  for (int16_t i = 0; i < border; i++) {
-    gfx.drawRect(x + i, y + i, width - 2 * i, height - 2 * i, color);
-  }
-  gfx.fillRect(x + width, y + height / 3, border + 1, height - height / 3 * 2,
-               color);
-  gfx.fillRect(x + inset, y + inset, fill, height - 2 * inset, color);
-}
-
-void drawBolt(Adafruit_GFX& gfx, int16_t x, int16_t y) {
-  static const uint8_t BOLT[] PROGMEM = {0x08, 0x18, 0x30, 0x70, 0xFE, 0x1C,
-                                         0x18, 0x30, 0x20};
-  gfx.drawBitmap(x, y, BOLT, 7, 9, ink);
 }
 
 // The battery sits in a gap in the bottom of the frame. When it needs charging
@@ -263,7 +179,7 @@ void drawReadings(Adafruit_GFX& gfx, const Readings& readings,
                   const Battery& battery) {
   startScreen(gfx, battery);
   drawCo2(gfx, readings.co2);
-  drawOrnament(gfx, 103);
+  drawOrnament(gfx, CENTER, 103, 78);
 
   drawTemperature(gfx, readings.temperature, 58);
   gfx.drawFastVLine(CENTER, 112, 30, ink);
@@ -276,7 +192,7 @@ void drawReadings(Adafruit_GFX& gfx, const Readings& readings,
 void drawSensorError(Adafruit_GFX& gfx, const Battery& battery) {
   startScreen(gfx, battery);
   drawCentered(gfx, Jost13, "NO SENSOR", CENTER, 88);
-  drawOrnament(gfx, 101);
+  drawOrnament(gfx, CENTER, 101, 78);
   drawCentered(gfx, Jost10, "CHECK THE WIRING", CENTER, 119);
 }
 
@@ -284,7 +200,9 @@ void drawBatteryEmpty(Adafruit_GFX& gfx) {
   startScreen(gfx, {BatteryState::Empty, 0});
   drawGauge(gfx, CENTER - 29, 42, 54, 28, 2, 0, ink);
   drawCentered(gfx, Jost13, "BATTERY EMPTY", CENTER, 102);
-  drawOrnament(gfx, 115);
+  drawOrnament(gfx, CENTER, 115, 78);
   drawCentered(gfx, Jost10, "READINGS HAVE STOPPED", CENTER, 133);
   drawCentered(gfx, Jost10, "PLUG IN USB-C", CENTER, 149);
 }
+
+#endif

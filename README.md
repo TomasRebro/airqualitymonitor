@@ -1,7 +1,7 @@
 # airqualitymonitor
 
 An ESP32 air quality monitor. It reads CO2, temperature, humidity and particulate
-matter (PM1, PM2.5, PM4, PM10) from a Sensirion SEN63C and shows them on a 1.54"
+matter (PM1, PM2.5, PM4, PM10) from a Sensirion SEN63C and shows them on an
 e-paper display.
 
 The goal is a monitor that runs for months on Li-ion batteries without charging.
@@ -39,20 +39,31 @@ before it shuts down, so it never goes on showing old air quality.
 The current build has no way to measure a battery, so it shows none of this. The indicator
 needs the custom [circuit board](hardware/pcb/) and hasn't been tested on a real battery.
 
+### Round screen
+
+The same design for the 4.2" display in [Disc v3](hardware/prototypes/disc-v3/), where only a
+circle of the display is visible:
+
+| Typical readings | Low battery |
+| :---: | :---: |
+| <img src="docs/screens/round-readings.png" width="300" alt="A round dial: CO2 812 ppm in large digits, 22.4 degrees Celsius, 41% humidity, then PM1, PM2.5, PM4 and PM10"> | <img src="docs/screens/round-battery-low.png" width="300" alt="The same dial with a black plaque that says Charge soon"> |
+
 ## Enclosure
 
-[Disc v2](hardware/prototypes/disc-v2/) is a 3D-printable disc for a wall or a desk, 130 mm
-across and 43 mm deep. It holds the custom [circuit board](hardware/pcb/) and four 18650
-battery cells, and charges over USB-C through the top edge:
+[Disc v3](hardware/prototypes/disc-v3/) is a 3D-printable disc for a wall or a desk, 130 mm
+across and 45 mm deep. A round opening shows a 62 mm circle of a 4.2" display, and a button on
+the top edge switches the display's light on. It holds the custom
+[circuit board](hardware/pcb/) and four 18650 battery cells, and charges over USB-C:
 
-![Exploded view of the Disc v2 enclosure](hardware/prototypes/disc-v2/disc_v2_exploded.png)
+![Exploded view of the Disc v3 enclosure](hardware/prototypes/disc-v3/disc_v3_exploded.png)
 
-An [oak front](hardware/prototypes/disc-v2/README.md#oak-front) can replace the printed shell.
-The disc is then 132 mm across and 50 mm deep:
+An [oak front](hardware/prototypes/disc-v3/README.md#oak-front) can replace the printed shell.
+The disc is then 132 mm across and 52 mm deep:
 
-<img src="hardware/prototypes/disc-v2/disc_oak_front.jpg" width="600" alt="Rendering of Disc v2 with the oak front on a wall">
+<img src="hardware/prototypes/disc-v3/disc_oak_front.jpg" width="800" alt="Rendering of Disc v3 with the oak front on a wall, by day and at night with the light on">
 
-The case, the oak front and the board haven't been made yet. The larger
+The case, the oak front and the board haven't been made yet. [Disc v2](hardware/prototypes/disc-v2/)
+has the smaller 1.54" display and an earlier version of the board. The larger
 [Disc v1](hardware/prototypes/disc-v1/) was designed for the ready-made boards and eight cells.
 
 ## Repository layout
@@ -65,11 +76,11 @@ The case, the oak front and the board haven't been made yet. The larger
 ## To do
 
 - [ ] Fit 10 kohm pull-up resistors on SDA and SCL, then raise `I2C_FREQUENCY_HZ`
-      in [`firmware/src/main.cpp`](firmware/src/main.cpp) from 10 kHz to 100 kHz.
+      in [`firmware/src/config.h`](firmware/src/config.h) from 10 kHz to 100 kHz.
 - [ ] Cut power use for battery operation: measure in short bursts, with the sensor
       idle and the ESP32 in deep sleep in between.
-- [ ] Build and test the [custom circuit board](hardware/pcb/), and move the firmware to its
-      ESP32-C6.
+- [ ] Build and test the [custom circuit board](hardware/pcb/), and compile and test the
+      firmware on its ESP32-C6.
 - [ ] Choose the Li-ion batteries.
 
 ## License
