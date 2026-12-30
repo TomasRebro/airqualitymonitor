@@ -115,15 +115,18 @@ void drawCo2(Adafruit_GFX& gfx, int16_t co2) {
 void drawTemperature(Adafruit_GFX& gfx, int16_t raw, int16_t center) {
   const Value value = makeValue(raw != UNKNOWN_INT16, raw / 200.0f, 1);
   if (value.known()) {
-    constexpr int16_t RING = 2, GAP = 2;
+    constexpr int16_t RING = 2, RING_WIDTH = 2 * RING + 1, GAP = 2;
     const int16_t width = measure(gfx, BodoniModa27, value.text).width;
-    const int16_t x = center - (width + GAP + 2 * RING + 1) / 2;
+    const int16_t unitWidth =
+        RING_WIDTH + GAP + measure(gfx, Jost13, "C").width;
+    const int16_t x = center - (width + GAP + unitWidth) / 2;
     drawText(gfx, BodoniModa27, value.text, x, 129);
     gfx.drawCircle(x + width + GAP + RING, 113, RING, ink);
+    drawText(gfx, Jost13, "C", x + width + GAP + RING_WIDTH + GAP, 129);
   } else {
     drawUnknown(gfx, center, 120, 10);
   }
-  drawCentered(gfx, Jost10, "CELSIUS", center, 142);
+  drawCentered(gfx, Jost10, "TEMPERATURE", center, 142);
 }
 
 void drawHumidity(Adafruit_GFX& gfx, int16_t raw, int16_t center) {
