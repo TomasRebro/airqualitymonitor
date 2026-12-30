@@ -11,6 +11,8 @@ constexpr uint16_t STOP_PERIODIC_MEASUREMENT = 0x3F86;
 constexpr uint16_t SET_TEMPERATURE_OFFSET = 0x241D;
 constexpr uint16_t MEASURE_SINGLE_SHOT = 0x219D;
 constexpr uint16_t READ_MEASUREMENT = 0xEC05;
+constexpr uint16_t POWER_DOWN = 0x36E0;
+constexpr uint16_t WAKE_UP = 0x36F6;
 
 // How much the sensor's own warmth raises its temperature, in C. The factory's
 // 4 C is for constant measuring; one measurement every 5 minutes hardly warms
@@ -46,6 +48,12 @@ void useCo2Bus() { useI2cBus(CO2_SDA, CO2_SCL, I2C_FREQUENCY_HZ); }
 
 bool setUpCo2Sensor() {
   useCo2Bus();
+  // It may be turned off. It never confirms this command.
+  Wire.beginTransmission(ADDRESS);
+  write(WAKE_UP);
+  Wire.endTransmission();
+  delay(30);
+
   // It keeps its power when only the ESP32 restarts, so it may be busy.
   Wire.beginTransmission(ADDRESS);
   write(STOP_PERIODIC_MEASUREMENT);
@@ -60,6 +68,14 @@ bool setUpCo2Sensor() {
   if (!finish("setup")) return false;
   delay(1);
   return true;
+}
+
+void turnOffCo2Sensor() {
+  useCo2Bus();
+  Wire.beginTransmission(ADDRESS);
+  write(POWER_DOWN);
+  finish("power down");
+  delay(1);
 }
 
 bool startCo2Measurement() {

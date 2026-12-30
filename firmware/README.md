@@ -4,9 +4,9 @@ A [PlatformIO](https://platformio.org/) project for the ESP32, using the Arduino
 framework.
 
 On the ESP32-L, readings go to the serial log every 5 seconds and to the display every 30
-seconds. CO2 shows `--` for up to 24 seconds after power-up, until the sensor has
-its first value. The custom board [measures less often](#saving-the-batteries), to save its
-batteries.
+seconds. After power-up the [start-up animation](#start-up-animation) plays for up to 24 seconds,
+until the sensor knows its first CO2 value. The custom board
+[measures less often](#saving-the-batteries), to save its batteries.
 
 ## Flash and watch the log
 
@@ -47,11 +47,15 @@ appear on a board that can measure the battery.
 
 | Typical | High | Starting up |
 | :---: | :---: | :---: |
-| <img src="../docs/screens/readings.png" width="200" alt="Typical readings"> | <img src="../docs/screens/high-readings.png" width="200" alt="High readings"> | <img src="../docs/screens/starting-up.png" width="200" alt="Dashes instead of values"> |
+| <img src="../docs/screens/readings.png" width="200" alt="Typical readings"> | <img src="../docs/screens/high-readings.png" width="200" alt="High readings"> | <img src="../docs/screens/starting-up.gif" width="200" alt="Animation: a dandelion opens its seeds, the wind carries them away, then the readings appear"> |
 | **Sensor not found** | **On the battery** | **On USB power** |
 | <img src="../docs/screens/no-sensor.png" width="200" alt="No sensor, check the wiring"> | <img src="../docs/screens/battery-normal.png" width="200" alt="Small battery gauge in the frame"> | <img src="../docs/screens/battery-usb.png" width="200" alt="Small lightning bolt in the frame"> |
 | **Low** | **Critical** | **Empty** |
 | <img src="../docs/screens/battery-low.png" width="200" alt="Black plaque that says Charge soon"> | <img src="../docs/screens/battery-critical.png" width="200" alt="White on black, Charge now"> | <img src="../docs/screens/battery-empty.png" width="200" alt="Battery empty, plug in USB-C"> |
+
+The square screen for [shipping](#turning-off-and-on) only appears on a board with a button:
+
+<img src="../docs/screens/turned-off.png" width="200" alt="An arrow points up. To turn on, hold the top button for 3 seconds, or plug in USB-C">
 
 The round version is in the [main README](../README.md#screen).
 
@@ -68,7 +72,8 @@ The custom board has two sensors, and each does what it needs the least power fo
   readings, which are averaged.
 - The ESP32-C6 is in deep sleep in between. The light's button wakes it, and so does USB power.
   On USB power it stays awake, because the USB port disappears during sleep.
-- After power-up, CO2 appears after about 10 seconds and particulate matter after 40.
+- After power-up, the first readings appear after about 40 seconds, when particulate matter is
+  ready too. The start-up animation plays until then.
 - The SCD41 calibrates itself, but only if it gets fresh outdoor air about once a week. Air
   the room well, or its CO2 readings will drift.
 - `TEMPERATURE_OFFSET` in `src/co2_sensor.cpp` is a guess. Compare the temperature with a good
@@ -118,9 +123,54 @@ healthy, low, critical, empty, then USB power. Air readings are real.
 uvx --from platformio pio run -d firmware -e battery-demo -t upload -t monitor
 ```
 
-In the empty step the monitor really does sleep, then restarts, so CO2 shows dashes again
-for up to 24 seconds. The log may show the battery as empty: that is part of the demo. To
+In the empty step the monitor really does sleep, then restarts, so the start-up
+animation plays again. The log may show the battery as empty: that is part of the demo. To
 leave the demo, [flash the normal firmware](#flash-and-watch-the-log).
+
+## Start-up animation
+
+`src/dandelion.cpp` draws a dandelion on the line in the middle of the screen. The line stays in
+place when the readings replace the flower.
+
+- The flower takes as long as the sensors do. Its 30 seeds open one by one, clockwise, and in the
+  last 4.5 seconds the wind carries them away. The sensors don't report how far they are, so
+  this follows the times that they are known to need.
+- On the custom board that's 39 seconds: 5 for a first CO2 measurement, 30 until particulate matter
+  is stable, and 4 for its samples. `SCHEDULE_START_UP_MS` in `src/main.cpp` adds them up.
+- On the ESP32-L, CO2 takes up to 24 seconds. The readings appear as soon as every value is known,
+  so often before the wind. If a value is still missing after 40 seconds, they appear anyway,
+  with dashes for that value.
+- E-paper needs about half a second for each picture. While the seeds open there is one picture
+  per second. The animation leaves out pictures that would hold up a measurement.
+- It also plays when a disconnected sensor comes back, but not when the custom board wakes from
+  sleep: the display still shows the last readings then.
+- A full refresh clears the traces of the animation before the readings appear.
+
+It hasn't been tried on a real display yet.
+
+## Turning off and on
+
+For shipping and storage. The custom board has no power switch, so "off" is a deep sleep in which
+nothing is measured. The screen says how to turn the monitor on.
+
+| To        | Do this                                                                        |
+| --------- | ------------------------------------------------------------------------------ |
+| Turn off  | Hold the button for 10 seconds                                                 |
+| Turn on   | Hold the button for 3 seconds, until the light comes on, or plug in USB-C      |
+
+- After turning on, the dandelion says "Thank you for bringing me home" for about 12 seconds, then
+  "One moment, measuring the air". Without turning off first, for example after changing the
+  battery, it only says the second.
+- **Before shipping:** turn the monitor on, check the readings, turn it off, wait for the moon to
+  appear, then unplug USB. While USB stays plugged in, the monitor can't go to sleep.
+- If it is measuring, it finishes first, so the moon can take up to 40 seconds to appear.
+- A short press in the parcel doesn't turn it on, but something that presses the button for 3
+  seconds does. Pack it so that nothing rests on the button.
+- The SCD41 is switched off too. The board's current while turned off hasn't been measured.
+- The times are `TURN_ON_HOLD_MS` in `src/main.cpp` and `TURN_OFF_HOLD_MS` in `src/light.cpp`.
+  The screen mentions the 3 seconds, so change both screen files too.
+
+This hasn't been tested on the board yet. The ESP32-L has no button, so it can't be turned off.
 
 ## CO2 advice
 

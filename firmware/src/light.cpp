@@ -14,8 +14,12 @@ constexpr uint32_t PWM_HZ = 20000;
 constexpr int PWM_BITS = 10;
 constexpr int PWM_CHANNEL = 0;
 
+constexpr uint32_t TURN_OFF_HOLD_MS = 10000;
+
 TaskHandle_t task = nullptr;
 volatile bool lit = false;
+volatile bool turnOffAsked = false;
+LightSwitch light;
 
 void setDuty(uint32_t duty) {
 #if ESP_ARDUINO_VERSION_MAJOR >= 3
@@ -27,13 +31,13 @@ void setDuty(uint32_t duty) {
 
 // Runs beside loop(), which is busy for seconds at a time, so the button always
 // responds at once.
-void lightTask(void* on) {
-  LightSwitch light(on != nullptr);
+void lightTask(void*) {
   for (;;) {
     const bool pressed = digitalRead(LIGHT_BUTTON_N) == LOW;
     const bool usbPower = USB_POWER_N >= 0 && digitalRead(USB_POWER_N) == LOW;
     const float level = light.update(pressed, usbPower, millis());
     lit = light.isOn();
+    if (light.heldFor(TURN_OFF_HOLD_MS)) turnOffAsked = true;
     // Squared, because the eye sees dim light as brighter than it is.
     setDuty(lroundf(level * level * LIGHT_LEVEL * ((1 << PWM_BITS) - 1)));
     vTaskDelay(pdMS_TO_TICKS(10));
@@ -42,7 +46,7 @@ void lightTask(void* on) {
 
 }  // namespace
 
-void startLight(bool on) {
+void startLight(bool on, bool countHold) {
   if (LIGHT_PWM < 0) return;
   pinMode(LIGHT_BUTTON_N, INPUT_PULLUP);
 #if ESP_ARDUINO_VERSION_MAJOR >= 3
@@ -53,10 +57,13 @@ void startLight(bool on) {
 #endif
   setDuty(0);
   lit = on;
-  xTaskCreate(lightTask, "light", 3072, on ? &task : nullptr, 2, &task);
+  light = LightSwitch(on, countHold);
+  xTaskCreate(lightTask, "light", 3072, nullptr, 2, &task);
 }
 
 bool isLightOn() { return lit; }
+
+bool isTurnOffAsked() { return turnOffAsked; }
 
 void stopLight() {
   if (task == nullptr) return;

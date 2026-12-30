@@ -12,8 +12,11 @@ struct Co2Reading {
   int16_t humidity;     // % x 100, like the SEN63C
 };
 
-// After power-up only: ends whatever the sensor was doing and sets it up.
+// After power-up or turnOffCo2Sensor() only: ends whatever the sensor was doing
+// and sets it up.
 bool setUpCo2Sensor();
+// Uses next to no power until the next setUpCo2Sensor().
+void turnOffCo2Sensor();
 bool startCo2Measurement();
 // Call this CO2_MEASUREMENT_MS after starting.
 bool readCo2Measurement(Co2Reading& reading);

@@ -22,5 +22,12 @@ struct Readings {
 
 void drawReadings(Adafruit_GFX& gfx, const Readings& readings,
                   const Battery& battery);
+// While the sensors get ready, which should take duration. time is how much of
+// it has passed, in milliseconds. thanks is for when someone turns the monitor
+// on, for example after shipping.
+void drawStartingUp(Adafruit_GFX& gfx, uint32_t time, uint32_t duration,
+                    const Battery& battery, bool thanks);
 void drawSensorError(Adafruit_GFX& gfx, const Battery& battery);
+// For shipping and storage: how to turn the monitor on.
+void drawTurnedOff(Adafruit_GFX& gfx);
 void drawBatteryEmpty(Adafruit_GFX& gfx);

@@ -5,14 +5,15 @@
 
 #include <math.h>
 
+#include "dandelion.h"
 #include "drawing.h"
 #include "fonts/BodoniModa15.h"
 #include "fonts/BodoniModa19.h"
 #include "fonts/BodoniModa27.h"
 #include "fonts/BodoniModa52.h"
 #include "fonts/BodoniModa62.h"
-#include "fonts/Jost13.h"
 #include "fonts/Jost10.h"
+#include "fonts/Jost13.h"
 
 namespace {
 
@@ -188,11 +189,50 @@ void drawReadings(Adafruit_GFX& gfx, const Readings& readings,
   drawPmRow(gfx, readings);
 }
 
+void drawStartingUp(Adafruit_GFX& gfx, uint32_t time, uint32_t duration,
+                    const Battery& battery, bool thanks) {
+  startScreen(gfx, battery);
+  // The line stays where it is when the readings replace the flower.
+  drawDandelion(gfx, CENTER, 103, 78, time, duration);
+  drawStartUpText(gfx, CENTER, 137, time, thanks);
+}
+
 void drawSensorError(Adafruit_GFX& gfx, const Battery& battery) {
   startScreen(gfx, battery);
   drawCentered(gfx, Jost13, "NO SENSOR", CENTER, 88);
   drawOrnament(gfx, CENTER, 101, 78);
   drawCentered(gfx, Jost10, "CHECK THE WIRING", CENTER, 119);
+}
+
+void drawTurnedOff(Adafruit_GFX& gfx) {
+  startScreen(gfx, {BatteryState::None, 0});
+  // The button is in the top edge of the case, above the arrow.
+  drawUpArrow(gfx, CENTER, 15, 16);
+  drawPlaque(gfx, Jost13, "TO TURN ON", CENTER, 50);
+  drawCentered(gfx, Jost10, "HOLD THE TOP BUTTON", CENTER, 69);
+  drawCentered(gfx, Jost10, "FOR 3 SECONDS", CENTER, 82);
+  drawCentered(gfx, Jost10, "OR PLUG IN USB-C", CENTER, 96);
+  drawOrnament(gfx, CENTER, 105, 78);
+
+  // Night under the line. A flower grows over it when the monitor starts.
+  constexpr int16_t EDGE = 11, CORNER = 13;  // The corners follow the frame.
+  for (int16_t y = 112; y < SIZE - EDGE; y++) {
+    const int16_t up = SIZE - 1 - 7 - y;
+    const int16_t left =
+        up < CORNER ? max<int16_t>(EDGE, 7 + sqrtf(CORNER * CORNER - up * up))
+                    : EDGE;
+    gfx.drawFastHLine(left, y, SIZE - 2 * left, ink);
+  }
+  drawMoon(gfx, CENTER, 141, 18, paper);
+  drawStar(gfx, CENTER + 8, 135, 4, paper);
+  drawStar(gfx, CENTER - 50, 128, 5, paper);
+  drawStar(gfx, CENTER + 48, 149, 5, paper);
+  drawStar(gfx, CENTER - 36, 153, 2, paper);
+  drawStar(gfx, CENTER + 64, 125, 2, paper);
+  drawStar(gfx, CENTER - 70, 150, 2, paper);
+  gfx.setTextColor(paper);
+  drawCentered(gfx, Jost13, "ASLEEP", CENTER, 178);
+  gfx.setTextColor(ink);
 }
 
 void drawBatteryEmpty(Adafruit_GFX& gfx) {
