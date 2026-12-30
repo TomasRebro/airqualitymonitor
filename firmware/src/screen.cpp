@@ -99,11 +99,7 @@ void startScreen(Adafruit_GFX& gfx, const Battery& battery) {
 }
 
 void drawCo2(Adafruit_GFX& gfx, int16_t co2) {
-  const int16_t labelWidth = measure(gfx, Jost13, "CO").width;
-  const int16_t subscriptWidth = measure(gfx, Jost10, "2").width;
-  const int16_t x = CENTER - (labelWidth + 2 + subscriptWidth) / 2;
-  drawText(gfx, Jost13, "CO", x, 27);
-  drawText(gfx, Jost10, "2", x + labelWidth + 2, 30);
+  drawCo2Label(gfx, CENTER, 27);
 
   const Value value = makeValue(co2 != UNKNOWN_INT16, co2, 0);
   if (value.known()) {
@@ -113,7 +109,7 @@ void drawCo2(Adafruit_GFX& gfx, int16_t co2) {
   } else {
     drawUnknown(gfx, CENTER, 59, 22);
   }
-  drawCentered(gfx, Jost10, "PARTS PER MILLION", CENTER, 95);
+  drawCo2Advice(gfx, Jost10, co2, CENTER, 95);
 }
 
 void drawTemperature(Adafruit_GFX& gfx, int16_t raw, int16_t center) {

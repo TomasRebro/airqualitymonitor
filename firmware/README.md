@@ -122,6 +122,13 @@ In the empty step the monitor really does sleep, then restarts, so CO2 shows das
 for up to 24 seconds. The log may show the battery as empty: that is part of the demo. To
 leave the demo, [flash the normal firmware](#flash-and-watch-the-log).
 
+## CO2 advice
+
+The line under the CO2 value says whether to open a window. The limits, 1200 and 2000 ppm, are
+`CO2_ELEVATED` and `CO2_HIGH` in `src/drawing.cpp`. The German Environment Agency calls CO2
+elevated from 1000 ppm and unacceptable above 2000. The first limit is a little higher, because
+an occupied room often passes 1000.
+
 ## Screen design
 
 `src/screen.cpp` draws the square screen and `src/screen_round.cpp` the round one. The fonts, Bodoni Moda and Jost, are converted

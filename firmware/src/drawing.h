@@ -34,6 +34,13 @@ void drawCentered(Adafruit_GFX& gfx, const GFXfont& font, const char* text,
                   int16_t center, int16_t baseline);
 void drawUnknown(Adafruit_GFX& gfx, int16_t center, int16_t y, int16_t width);
 
+// "CO2 PPM", with a small 2.
+void drawCo2Label(Adafruit_GFX& gfx, int16_t center, int16_t baseline);
+// What to do about the CO2 level: plain text while all is well, a plaque when
+// it's time to open a window. Draws nothing while CO2 is unknown.
+void drawCo2Advice(Adafruit_GFX& gfx, const GFXfont& font, int16_t co2,
+                   int16_t center, int16_t baseline);
+
 // A horizontal line with a small diamond in the middle.
 void drawOrnament(Adafruit_GFX& gfx, int16_t center, int16_t y,
                   int16_t halfWidth);

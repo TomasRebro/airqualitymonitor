@@ -18,27 +18,36 @@ Only this circle of the display is visible in the case:
 
 | Typical readings | High readings |
 | :---: | :---: |
-| <img src="docs/screens/round-readings.png" width="300" alt="CO2 812 ppm, 22.4 degrees Celsius, 41% humidity, PM1 3.1, PM2.5 4.6, PM4 5.0, PM10 5.2"> | <img src="docs/screens/round-high-readings.png" width="300" alt="CO2 1648 ppm, 28.8 degrees Celsius, 68% humidity, PM1 18.8, PM2.5 28.4, PM4 30.8, PM10 38.8"> |
+| <img src="docs/screens/round-readings.png" width="300" alt="CO2 812 ppm, the air is fresh, 22.4 degrees Celsius, 41% humidity, PM1 3.1, PM2.5 4.6, PM4 5.0, PM10 5.2"> | <img src="docs/screens/round-high-readings.png" width="300" alt="CO2 1648 ppm, open a window, 28.8 degrees Celsius, 68% humidity, PM1 18.8, PM2.5 28.4, PM4 30.8, PM10 38.8"> |
 | **Starting up** | **Sensor not found** |
 | <img src="docs/screens/round-starting-up.png" width="300" alt="The same layout with dashes instead of values"> | <img src="docs/screens/round-no-sensor.png" width="300" alt="No sensor, check the wiring"> |
 
 Particulate matter is in µg/m³. Dashes mean the sensor doesn't have a value yet;
 CO2 can take up to 24 seconds after power-up, and particulate matter 40 on the custom board.
 
+The line under the CO2 value says what to do:
+
+| CO2 | The screen says |
+| --- | --- |
+| Below 1200 ppm | The air is fresh |
+| 1200 to 1999 ppm | **Open a window**, on a black plaque |
+| 2000 ppm or more | **Open a window now**, on a black plaque |
+
+It only looks at CO2, so smoke or dust doesn't change it.
+
 The current build has a 1.54" display. Its [square version](firmware/README.md#square-screen) shows
 the same readings.
 
 ### Battery
 
-The battery stays out of the way until it needs charging:
+A small gauge at the bottom of the ring shows the charge. It stays out of the way until the
+battery needs charging:
 
-| Running on the battery | On USB power |
+| On USB power | Low, about 15% |
 | :---: | :---: |
-| <img src="docs/screens/round-battery-normal.png" width="300" alt="The typical readings with a small battery gauge set into the bottom of the ring"> | <img src="docs/screens/round-battery-usb.png" width="300" alt="The same screen with a small lightning bolt instead of the gauge"> |
-| **Low, about 15%** | **Critical, about 5%** |
-| <img src="docs/screens/round-battery-low.png" width="300" alt="A black plaque under the readings says Charge soon"> | <img src="docs/screens/round-battery-critical.png" width="300" alt="The whole screen is white on black, with a white plaque that says Charge now"> |
-| **Empty** |  |
-| <img src="docs/screens/round-battery-empty.png" width="300" alt="An empty battery, Battery empty, readings have stopped, plug in USB-C"> |  |
+| <img src="docs/screens/round-battery-usb.png" width="300" alt="The typical readings with a small lightning bolt instead of the battery gauge"> | <img src="docs/screens/round-battery-low.png" width="300" alt="A black plaque under the readings says Charge soon"> |
+| **Critical, about 5%** | **Empty** |
+| <img src="docs/screens/round-battery-critical.png" width="300" alt="The whole screen is white on black, with a white plaque that says Charge now"> | <img src="docs/screens/round-battery-empty.png" width="300" alt="An empty battery, Battery empty, readings have stopped, plug in USB-C"> |
 
 E-paper keeps its last image without power. The monitor therefore replaces the readings
 before it shuts down, so it never goes on showing old air quality.
