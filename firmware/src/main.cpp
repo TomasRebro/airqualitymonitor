@@ -18,6 +18,7 @@
 #include "light.h"
 #include "power.h"
 #include "screen.h"
+#include "sunrise.h"
 
 // Measuring all the time, on the ESP32-L. The custom board also checks its
 // battery this often while it is awake.
@@ -32,6 +33,12 @@ constexpr uint32_t CO2_INTERVAL_S = 5 * 60;
 constexpr uint32_t PARTICLE_INTERVAL_S = 10 * 60;
 constexpr uint32_t PARTICLE_START_UP_MS = 30000;  // Until readings are stable.
 constexpr int PARTICLE_SAMPLES = 5;               // One per second, averaged.
+
+// The start-up animation. The sun rises as fast as the display allows, then its
+// rays move once per second.
+constexpr uint32_t BREATH_INTERVAL_MS = 1000;
+// The ESP32-L shows what it has after this long. CO2 takes up to 24 seconds.
+constexpr uint32_t MAX_START_UP_MS = 40000;
 
 // Partial refreshes don't flicker but leave ghosting, so clear it regularly.
 constexpr int DRAWS_PER_FULL_REFRESH = 10;
@@ -134,12 +141,10 @@ Battery readBattery() {
 }
 #endif
 
-// Draws one screen, using a full refresh every DRAWS_PER_FULL_REFRESH draws or
-// when asked to.
+// Leaves the display's power on after a partial refresh.
 template <typename DrawContent>
-void refreshDisplay(DrawContent drawContent, bool fullRefresh = false) {
-  if (fullRefresh) drawCount = 0;
-  if (drawCount++ % DRAWS_PER_FULL_REFRESH == 0) {
+void drawPicture(DrawContent drawContent, bool fullRefresh) {
+  if (fullRefresh) {
     display.setFullWindow();
   } else {
     display.setPartialWindow(0, 0, display.width(), display.height());
@@ -149,7 +154,24 @@ void refreshDisplay(DrawContent drawContent, bool fullRefresh = false) {
   do {
     drawContent();
   } while (display.nextPage());
+}
+
+// Draws one screen, using a full refresh every DRAWS_PER_FULL_REFRESH draws or
+// when asked to.
+template <typename DrawContent>
+void refreshDisplay(DrawContent drawContent, bool fullRefresh = false) {
+  if (fullRefresh) drawCount = 0;
+  drawPicture(drawContent, drawCount++ % DRAWS_PER_FULL_REFRESH == 0);
   display.powerOff();
+}
+
+// Draws the next step of the start-up animation. Keeping the display's power on
+// makes the steps quicker, so finish with refreshDisplay(), using a full
+// refresh to clear the ghosting.
+void drawStartUpStep(int& step, const Battery& battery, bool thanks) {
+  drawPicture([&] { drawStartingUp(display, step, battery, thanks); },
+              step == 0);
+  step++;
 }
 
 // E-paper keeps its last image without power, so an empty monitor would go on
@@ -175,10 +197,25 @@ struct Schedule {
   uint32_t nextCo2, nextParticles;  // In seconds, on the clock of now().
   BatteryState batteryShown;
 };
-RTC_DATA_ATTR Schedule schedule = {
+constexpr Schedule FIRST_SCHEDULE = {
     {UNKNOWN_PM, UNKNOWN_PM, UNKNOWN_PM, UNKNOWN_PM, UNKNOWN_INT16,
      UNKNOWN_INT16, UNKNOWN_INT16},
     0, 0, BatteryState::None};
+RTC_DATA_ATTR Schedule schedule = FIRST_SCHEDULE;
+
+// The board has no power switch: turned off means asleep until someone holds
+// the button or plugs in USB. drawTurnedOff() mentions this time too.
+constexpr uint32_t TURN_ON_HOLD_MS = 3000;
+RTC_DATA_ATTR bool turnedOff = false;
+
+// After power-up there are no readings to show yet, so the start-up animation
+// plays until the first ones are complete.
+struct {
+  bool active = false;
+  int step = 0;
+  bool thanks = false;  // After turning on, not after changing the battery.
+  Battery battery;
+} startUp;
 
 // Seconds since power-up. Unlike millis(), this goes on during deep sleep.
 uint32_t now() {
@@ -188,6 +225,24 @@ uint32_t now() {
 }
 
 void useParticleBus() { useI2cBus(I2C_SDA, I2C_SCL, I2C_FREQUENCY_HZ); }
+
+// Waits while a sensor works. After power-up the start-up animation plays
+// meanwhile, which can make it a little longer.
+void waitForSensor(uint32_t ms) {
+  const uint32_t start = millis();
+  while (startUp.active && millis() - start < ms) {
+    const uint32_t stepStart = millis();
+    drawStartUpStep(startUp.step, startUp.battery, startUp.thanks);
+    if (startUp.step < SUNRISE_STEPS) continue;
+    const uint32_t passed = millis() - start;
+    const uint32_t stepTook = millis() - stepStart;
+    if (passed < ms && stepTook < BREATH_INTERVAL_MS) {
+      waitAsleep(min(ms - passed, BREATH_INTERVAL_MS - stepTook));
+    }
+  }
+  const uint32_t passed = millis() - start;
+  if (passed < ms) waitAsleep(ms - passed);
+}
 
 bool startParticles() {
   powerSensor(true);
@@ -200,7 +255,7 @@ bool readParticles(Readings& r) {
   useParticleBus();
   uint32_t sums[4] = {0};
   for (int i = 0; i < PARTICLE_SAMPLES; i++) {
-    if (i > 0) waitAsleep(1000);
+    if (i > 0) waitForSensor(1000);
     // Its CO2, temperature and humidity need longer to settle. Not used.
     Readings sample;
     if (!readSensor(sample)) return false;
@@ -229,7 +284,7 @@ void stopParticles() {
 void readCo2(Readings& r) {
   Co2Reading reading = {UNKNOWN_INT16, UNKNOWN_INT16, UNKNOWN_INT16};
   if (startCo2Measurement()) {
-    waitAsleep(CO2_MEASUREMENT_MS);
+    waitForSensor(CO2_MEASUREMENT_MS);
     readCo2Measurement(reading);
   }
   r.co2 = reading.co2;
@@ -240,11 +295,13 @@ void readCo2(Readings& r) {
 void drawSchedule(const Battery& battery) {
   const Readings& r = schedule.readings;
   // The flicker of a full refresh also draws the eye to a battery warning.
-  const bool batteryChanged = battery.state != schedule.batteryShown;
+  const bool fullRefresh =
+      startUp.active || battery.state != schedule.batteryShown;
+  startUp.active = false;
   if (r.co2 == UNKNOWN_INT16 && r.pm2_5 == UNKNOWN_PM) {
-    refreshDisplay([&] { drawSensorError(display, battery); }, batteryChanged);
+    refreshDisplay([&] { drawSensorError(display, battery); }, fullRefresh);
   } else {
-    refreshDisplay([&] { drawReadings(display, r, battery); }, batteryChanged);
+    refreshDisplay([&] { drawReadings(display, r, battery); }, fullRefresh);
   }
   schedule.batteryShown = battery.state;
 }
@@ -252,11 +309,52 @@ void drawSchedule(const Battery& battery) {
 void setUpSchedule(bool powerUp) {
   powerSensor(false);
   if (!powerUp) return;
+  startUp.battery = readBattery();
+  if (startUp.battery.state == BatteryState::Empty) stopUntilCharged();
+  startUp.active = true;
   setUpCo2Sensor();
   readCo2(schedule.readings);  // The first one after power-up is less accurate.
 }
 
+// Returns false as soon as the button is up.
+bool isButtonHeld(uint32_t ms) {
+  const uint32_t start = millis();
+  while (digitalRead(LIGHT_BUTTON_N) == LOW) {
+    if (millis() - start >= ms) return true;
+    delay(10);
+  }
+  return false;
+}
+
+// For shipping and storage.
+void turnOff() {
+  Serial.println("Turning off");
+  refreshDisplay([] { drawTurnedOff(display); }, true);
+  display.hibernate();
+  stopLight();
+  turnOffCo2Sensor();
+  turnedOff = true;
+  while (digitalRead(LIGHT_BUTTON_N) == LOW) delay(10);
+  // USB power ends the sleep at once and turns the monitor on. If it's plugged
+  // in already, wait until someone unplugs it or holds the button.
+  while (onUsbPower() && !isButtonHeld(TURN_ON_HOLD_MS)) delay(50);
+  deepSleep(0, true);
+}
+
+// Call this after waking up while turned off. Goes back to sleep unless someone
+// really wants to turn the monitor on: things may press the button in a parcel.
+void turnOn() {
+  pinMode(LIGHT_BUTTON_N, INPUT_PULLUP);
+  if (!onUsbPower() && !isButtonHeld(TURN_ON_HOLD_MS)) deepSleep(0, true);
+  turnedOff = false;
+  schedule = FIRST_SCHEDULE;
+  batteryTracker = BatteryTracker();
+  startUp.thanks = true;
+}
+
 void loopSchedule() {
+  if (isTurnOffAsked()) turnOff();
+
   const Battery battery = readBattery();
   if (battery.state == BatteryState::Empty) stopUntilCharged();
 
@@ -270,13 +368,9 @@ void loopSchedule() {
     readCo2(r);
     schedule.nextCo2 = time + CO2_INTERVAL_S;
     if (particlesDue) {
-      // After power-up, don't leave the screen empty for the half minute.
-      if (r.pm2_5 == UNKNOWN_PM && r.co2 != UNKNOWN_INT16) {
-        drawSchedule(battery);
-      }
       const uint32_t passed = millis() - start;
       if (particles && passed < PARTICLE_START_UP_MS) {
-        waitAsleep(PARTICLE_START_UP_MS - passed);
+        waitForSensor(PARTICLE_START_UP_MS - passed);
       }
       if (!particles || !readParticles(r)) {
         r.pm1 = r.pm2_5 = r.pm4 = r.pm10 = UNKNOWN_PM;
@@ -290,7 +384,8 @@ void loopSchedule() {
 
   // A button that is still down would end the sleep at once.
   if (isLightOn() || onUsbPower() || digitalRead(LIGHT_BUTTON_N) == LOW) {
-    delay(READ_INTERVAL_MS);
+    const uint32_t start = millis();
+    while (millis() - start < READ_INTERVAL_MS && !isTurnOffAsked()) delay(50);
     return;
   }
   display.hibernate();
@@ -311,6 +406,30 @@ void setUpContinuous() {
   Serial.printf("I2C running at %u Hz\n", Wire.getClock());
 }
 
+bool complete(const Readings& r) {
+  return r.co2 != UNKNOWN_INT16 && r.temperature != UNKNOWN_INT16 &&
+         r.humidity != UNKNOWN_INT16 && r.pm1 != UNKNOWN_PM &&
+         r.pm2_5 != UNKNOWN_PM && r.pm4 != UNKNOWN_PM && r.pm10 != UNKNOWN_PM;
+}
+
+// Plays the start-up animation until the sensor knows every value. Returns
+// false if the sensor stops answering.
+bool warmUp(Readings& readings, const Battery& battery) {
+  // The first reading is ready after about a second.
+  constexpr uint32_t FIRST_READING_MS = 1100;
+  const uint32_t start = millis();
+  int step = 0;
+  for (;;) {
+    const uint32_t stepStart = millis();
+    drawStartUpStep(step, battery, false);
+    if (step < SUNRISE_STEPS || millis() - start < FIRST_READING_MS) continue;
+    if (!readSensor(readings)) return false;
+    if (complete(readings) || millis() - start >= MAX_START_UP_MS) return true;
+    const uint32_t stepTook = millis() - stepStart;
+    if (stepTook < BREATH_INTERVAL_MS) delay(BREATH_INTERVAL_MS - stepTook);
+  }
+}
+
 void loopContinuous() {
   static bool errorShown = false;
   static bool readingsShown = false;
@@ -322,19 +441,22 @@ void loopContinuous() {
   if (battery.state == BatteryState::Empty) stopUntilCharged();
   // Show a new battery state at once, for example when USB is plugged in. The
   // flicker of a full refresh also draws the eye to a warning.
-  const bool batteryChanged = battery.state != batteryShown;
+  bool fullRefresh = battery.state != batteryShown;
 
   Readings readings;
-  if (!sensorRunning) {
-    sensorRunning = startSensor();
-    delay(1100);  // The first reading is ready after about a second.
+  if (sensorRunning) {
+    sensorRunning = readSensor(readings);
+  } else if (startSensor()) {
+    sensorRunning = warmUp(readings, battery);
+    // The animation has replaced whatever was on the screen.
+    errorShown = readingsShown = false;
+    fullRefresh = true;
   }
-  if (sensorRunning) sensorRunning = readSensor(readings);
 
   if (!sensorRunning) {
-    if (!errorShown || batteryChanged) {
+    if (!errorShown || fullRefresh) {
       refreshDisplay([&battery] { drawSensorError(display, battery); },
-                     batteryChanged);
+                     fullRefresh);
       batteryShown = battery.state;
     }
     errorShown = true;
@@ -343,10 +465,10 @@ void loopContinuous() {
     logReadings(readings);
     const bool co2Known = readings.co2 != UNKNOWN_INT16;
     // Draw early when CO2 first arrives instead of showing "--" for 30 s.
-    if (!readingsShown || batteryChanged || (co2Known && !co2Shown) ||
+    if (!readingsShown || fullRefresh || (co2Known && !co2Shown) ||
         millis() - lastDraw >= DRAW_INTERVAL_MS) {
       refreshDisplay(
-          [&] { drawReadings(display, readings, battery); }, batteryChanged);
+          [&] { drawReadings(display, readings, battery); }, fullRefresh);
       batteryShown = battery.state;
       lastDraw = millis();
       readingsShown = true;
@@ -364,11 +486,17 @@ constexpr bool HAS_CO2_SENSOR = CO2_SDA >= 0;
 
 void setup() {
   Serial.begin(115200);
-  const bool powerUp = esp_reset_reason() != ESP_RST_DEEPSLEEP;
+  bool powerUp = esp_reset_reason() != ESP_RST_DEEPSLEEP;
   if (powerUp) Serial.println("\nAir quality monitor starting");
 
   if (USB_POWER_N >= 0) pinMode(USB_POWER_N, INPUT);
-  startLight(HAS_CO2_SENSOR && wokenByButton());
+  if (turnedOff) {
+    turnOn();
+    powerUp = true;
+  }
+  const bool byButton = HAS_CO2_SENSOR && wokenByButton();
+  // The button that turned the monitor on shouldn't turn it off again.
+  startLight(byButton, byButton && !powerUp);
 
   if (EPD_SCK >= 0) SPI.begin(EPD_SCK, -1, EPD_SDI, EPD_CS);
   // 115200 turns on GxEPD2's diagnostics, including "Busy Timeout!". After

@@ -15,7 +15,8 @@ antenna at the top edge, and a tail at the bottom left that reaches the display'
 - **Connectors**: SEN63C sensor, SCD41 sensor board, GDEY042T81-FL02 display, its frontlight,
   and battery.
 - **Frontlight**: its own 21 V driver (TPS61165), dimmed by the firmware, off by default.
-- **One button**: switches the frontlight. Also for recovery and a factory reset.
+- **One button**: switches the frontlight, and
+  [turns the monitor off and on](../../firmware/README.md#turning-off-and-on). Also for recovery.
 
 See the [schematic](monitor-schematic.pdf), or open `monitor.kicad_pro` in KiCad.
 
@@ -52,8 +53,8 @@ uses these pins. It compiles, but hasn't been tested on the board yet:
 | 23     | SDI        | Display                                                  |
 
 - GPIO 0 to 7 work in deep sleep, so the button and USB power can wake the chip.
-- A factory reset is up to the firmware, for example holding the button for 5 seconds. It
-  isn't written yet.
+- A factory reset is up to the firmware, and isn't written yet. Holding the button for 10
+  seconds already turns the monitor off.
 - The USB port disappears in deep sleep, so the firmware should stay awake while USB_PG_N
   is low.
 - Holding the button while power is applied starts the chip's download mode, which

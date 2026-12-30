@@ -22,5 +22,12 @@ struct Readings {
 
 void drawReadings(Adafruit_GFX& gfx, const Readings& readings,
                   const Battery& battery);
+// While the sensors get ready. Call it with step 0, 1, 2 and so on, for as long
+// as it takes. sunrise.h says when the opening is complete. thanks is for when
+// someone turns the monitor on, for example after shipping.
+void drawStartingUp(Adafruit_GFX& gfx, int step, const Battery& battery,
+                    bool thanks);
 void drawSensorError(Adafruit_GFX& gfx, const Battery& battery);
+// For shipping and storage: how to turn the monitor on.
+void drawTurnedOff(Adafruit_GFX& gfx);
 void drawBatteryEmpty(Adafruit_GFX& gfx);

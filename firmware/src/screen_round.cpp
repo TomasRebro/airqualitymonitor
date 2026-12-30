@@ -14,6 +14,7 @@
 #include "fonts/BodoniModa88.h"
 #include "fonts/Jost10.h"
 #include "fonts/Jost13.h"
+#include "sunrise.h"
 
 namespace {
 
@@ -26,10 +27,15 @@ constexpr int16_t RADIUS = 138;  // Leaves 7 pixels for assembly tolerance.
 constexpr int16_t row(int16_t offset) { return CENTER_Y + offset; }
 
 void drawRing(Adafruit_GFX& gfx, int16_t radius, int16_t thickness) {
-  for (int16_t y = -radius; y <= radius; y++) {
-    for (int16_t x = -radius; x <= radius; x++) {
-      const float distance = hypotf(x, y);
-      if (distance < radius - 0.3f && distance > radius - 0.3f - thickness) {
+  // Compares squares in whole numbers: the ESP32-C6 is slow with fractions, and
+  // the start-up animation draws the rings at every step.
+  const float outer = radius - 0.3f, inner = outer - thickness;
+  const int32_t outerSquare = ceilf(outer * outer);
+  const int32_t innerSquare = floorf(inner * inner);
+  for (int32_t y = -radius; y <= radius; y++) {
+    for (int32_t x = -radius; x <= radius; x++) {
+      const int32_t square = x * x + y * y;
+      if (square < outerSquare && square > innerSquare) {
         gfx.drawPixel(CENTER_X + x, CENTER_Y + y, ink);
       }
     }
@@ -185,11 +191,47 @@ void drawReadings(Adafruit_GFX& gfx, const Readings& readings,
   drawPmRow(gfx, readings);
 }
 
+void drawStartingUp(Adafruit_GFX& gfx, int step, const Battery& battery,
+                    bool thanks) {
+  startScreen(gfx, battery);
+  // The line stays where it is when the readings replace the sun.
+  drawSunrise(gfx, CENTER_X, row(3), 112, step);
+  drawSunriseText(gfx, CENTER_X, row(46), step, thanks);
+}
+
 void drawSensorError(Adafruit_GFX& gfx, const Battery& battery) {
   startScreen(gfx, battery);
   drawCentered(gfx, Jost13, "NO SENSOR", CENTER_X, row(-14));
   drawOrnament(gfx, CENTER_X, row(0), 90);
   drawCentered(gfx, Jost10, "CHECK THE WIRING", CENTER_X, row(20));
+}
+
+void drawTurnedOff(Adafruit_GFX& gfx) {
+  startScreen(gfx, {BatteryState::None, 0});
+  // The button is in the top edge of the case, above the arrow.
+  drawUpArrow(gfx, CENTER_X, row(-121), 22);
+  drawPlaque(gfx, Jost13, "TO TURN ON", CENTER_X, row(-73));
+  drawCentered(gfx, Jost13, "HOLD THE TOP BUTTON", CENTER_X, row(-47));
+  drawCentered(gfx, Jost13, "FOR 3 SECONDS", CENTER_X, row(-29));
+  drawCentered(gfx, Jost10, "OR PLUG IN USB-C", CENTER_X, row(-9));
+  drawOrnament(gfx, CENTER_X, row(3), 112);
+
+  // Night under the line. The sun rises over it when the monitor starts.
+  constexpr int32_t NIGHT_RADIUS = RADIUS - 10;
+  for (int32_t y = 11; y <= NIGHT_RADIUS; y++) {
+    const int16_t half = sqrtf(NIGHT_RADIUS * (NIGHT_RADIUS + 1) - y * y);
+    gfx.drawFastHLine(CENTER_X - half, row(y), 2 * half + 1, ink);
+  }
+  drawMoon(gfx, CENTER_X, row(50), 24, paper);
+  drawStar(gfx, CENTER_X + 11, row(42), 5, paper);
+  drawStar(gfx, CENTER_X - 62, row(34), 6, paper);
+  drawStar(gfx, CENTER_X + 58, row(62), 6, paper);
+  drawStar(gfx, CENTER_X - 45, row(66), 3, paper);
+  drawStar(gfx, CENTER_X + 75, row(30), 3, paper);
+  drawStar(gfx, CENTER_X - 88, row(56), 2, paper);
+  gfx.setTextColor(paper);
+  drawCentered(gfx, Jost13, "ASLEEP", CENTER_X, row(94));
+  gfx.setTextColor(ink);
 }
 
 void drawBatteryEmpty(Adafruit_GFX& gfx) {

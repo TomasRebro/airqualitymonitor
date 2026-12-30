@@ -68,15 +68,8 @@ void drawCo2Label(Adafruit_GFX& gfx, int16_t center, int16_t baseline) {
   drawText(gfx, Jost13, "PPM", x + co + two, baseline);
 }
 
-void drawCo2Advice(Adafruit_GFX& gfx, const GFXfont& font, int16_t co2,
-                   int16_t center, int16_t baseline) {
-  if (co2 == UNKNOWN_INT16) return;
-  if (co2 < CO2_ELEVATED) {
-    drawCentered(gfx, font, "THE AIR IS FRESH", center, baseline);
-    return;
-  }
-
-  const char* text = co2 < CO2_HIGH ? "OPEN A WINDOW" : "OPEN A WINDOW NOW";
+void drawPlaque(Adafruit_GFX& gfx, const GFXfont& font, const char* text,
+                int16_t center, int16_t baseline) {
   constexpr int16_t PADDING_X = 8, PADDING_Y = 3;
   int16_t left, top;
   uint16_t width, height;
@@ -89,14 +82,62 @@ void drawCo2Advice(Adafruit_GFX& gfx, const GFXfont& font, int16_t co2,
   gfx.setTextColor(ink);
 }
 
+void drawCo2Advice(Adafruit_GFX& gfx, const GFXfont& font, int16_t co2,
+                   int16_t center, int16_t baseline) {
+  if (co2 == UNKNOWN_INT16) return;
+  if (co2 < CO2_ELEVATED) {
+    drawCentered(gfx, font, "THE AIR IS FRESH", center, baseline);
+  } else {
+    const char* text = co2 < CO2_HIGH ? "OPEN A WINDOW" : "OPEN A WINDOW NOW";
+    drawPlaque(gfx, font, text, center, baseline);
+  }
+}
+
 void drawOrnament(Adafruit_GFX& gfx, int16_t center, int16_t y,
                   int16_t halfWidth) {
   constexpr int16_t GAP = 7, DIAMOND = 3;
-  gfx.drawFastHLine(center - halfWidth, y, halfWidth - GAP, ink);
-  gfx.drawFastHLine(center + GAP + 1, y, halfWidth - GAP, ink);
+  if (halfWidth > GAP) {
+    gfx.drawFastHLine(center - halfWidth, y, halfWidth - GAP, ink);
+    gfx.drawFastHLine(center + GAP + 1, y, halfWidth - GAP, ink);
+  }
   for (int16_t row = -DIAMOND; row <= DIAMOND; row++) {
     const int16_t half = DIAMOND - abs(row);
     gfx.drawFastHLine(center - half, y + row, 2 * half + 1, ink);
+  }
+}
+
+void drawUpArrow(Adafruit_GFX& gfx, int16_t center, int16_t y,
+                 int16_t height) {
+  const int16_t head = height / 2;
+  for (int16_t row = 0; row < head; row++) {
+    const int16_t half = row * 2 / 3;
+    gfx.drawFastHLine(center - half, y + row, 2 * half + 1, ink);
+  }
+  gfx.fillRect(center - 1, y + head, 3, height - head, ink);
+}
+
+void drawMoon(Adafruit_GFX& gfx, int16_t x, int16_t y, int16_t radius,
+              uint16_t color) {
+  // What is left of a disc after a smaller one, up and to the right, covers it.
+  const float edge = radius - 0.3f;
+  const float cover = radius * 0.82f, shift = radius * 0.36f;
+  for (int16_t dy = -radius; dy <= radius; dy++) {
+    for (int16_t dx = -radius; dx <= radius; dx++) {
+      if (hypotf(dx, dy) > edge) continue;
+      if (hypotf(dx - shift, dy + shift * 0.6f) < cover) continue;
+      gfx.drawPixel(x + dx, y + dy, color);
+    }
+  }
+}
+
+void drawStar(Adafruit_GFX& gfx, int16_t x, int16_t y, int16_t length,
+              uint16_t color) {
+  gfx.drawFastHLine(x - length, y, 2 * length + 1, color);
+  gfx.drawFastVLine(x, y - length, 2 * length + 1, color);
+  const int16_t core = (length + 1) / 3;
+  for (int16_t row = -core; row <= core; row++) {
+    const int16_t half = core - abs(row);
+    gfx.drawFastHLine(x - half, y + row, 2 * half + 1, color);
   }
 }
 

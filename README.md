@@ -20,10 +20,12 @@ Only this circle of the display is visible in the case:
 | :---: | :---: |
 | <img src="docs/screens/round-readings.png" width="300" alt="CO2 812 ppm, the air is fresh, 22.4 degrees Celsius, 41% humidity, PM1 3.1, PM2.5 4.6, PM4 5.0, PM10 5.2"> | <img src="docs/screens/round-high-readings.png" width="300" alt="CO2 1648 ppm, open a window, 28.8 degrees Celsius, 68% humidity, PM1 18.8, PM2.5 28.4, PM4 30.8, PM10 38.8"> |
 | **Starting up** | **Sensor not found** |
-| <img src="docs/screens/round-starting-up.png" width="300" alt="The same layout with dashes instead of values"> | <img src="docs/screens/round-no-sensor.png" width="300" alt="No sensor, check the wiring"> |
+| <img src="docs/screens/round-starting-up.gif" width="300" alt="Animation: a sun rises over a line, its rays grow, and then the readings replace it. One moment, measuring the air"> | <img src="docs/screens/round-no-sensor.png" width="300" alt="No sensor, check the wiring"> |
 
-Particulate matter is in µg/m³. Dashes mean the sensor doesn't have a value yet;
-CO2 can take up to 24 seconds after power-up, and particulate matter 40 on the custom board.
+After power-up the sun rises while the sensors get ready, and its rays breathe slowly until every
+reading is known. That takes up to 24 seconds, or about 40 on the custom board.
+
+Particulate matter is in µg/m³. Dashes mean that a sensor has no value.
 
 The line under the CO2 value says what to do:
 
@@ -37,6 +39,17 @@ It only looks at CO2, so smoke or dust doesn't change it.
 
 The current build has a 1.54" display. Its [square version](firmware/README.md#square-screen) shows
 the same readings.
+
+### Turned off
+
+The monitor has no power switch. For shipping or storage it goes to sleep and shows how to turn it
+on, which e-paper does without power. The arrow points at the button on the top edge:
+
+<img src="docs/screens/round-turned-off.png" width="300" alt="An arrow points up. To turn on, hold the top button for 3 seconds, or plug in USB-C. Below, a moon and stars: asleep"> <img src="docs/screens/round-turned-on.gif" width="300" alt="Animation: the moon gives way to a sunrise that says Thank you for bringing me home, and then the readings appear">
+
+Then the sun rises, and the monitor thanks its owner for bringing it home. To turn the monitor off again,
+[hold the button for 10 seconds](firmware/README.md#turning-off-and-on). This needs the custom
+[circuit board](hardware/pcb/) and hasn't been tested on it yet.
 
 ### Battery
 

@@ -32,6 +32,9 @@ void drawText(Adafruit_GFX& gfx, const GFXfont& font, const char* text,
               int16_t x, int16_t baseline);
 void drawCentered(Adafruit_GFX& gfx, const GFXfont& font, const char* text,
                   int16_t center, int16_t baseline);
+// White text on a black plaque.
+void drawPlaque(Adafruit_GFX& gfx, const GFXfont& font, const char* text,
+                int16_t center, int16_t baseline);
 void drawUnknown(Adafruit_GFX& gfx, int16_t center, int16_t y, int16_t width);
 
 // "CO2 PPM", with a small 2.
@@ -44,6 +47,14 @@ void drawCo2Advice(Adafruit_GFX& gfx, const GFXfont& font, int16_t co2,
 // A horizontal line with a small diamond in the middle.
 void drawOrnament(Adafruit_GFX& gfx, int16_t center, int16_t y,
                   int16_t halfWidth);
+// An arrow that points up, with its tip at y.
+void drawUpArrow(Adafruit_GFX& gfx, int16_t center, int16_t y, int16_t height);
+// A crescent moon.
+void drawMoon(Adafruit_GFX& gfx, int16_t x, int16_t y, int16_t radius,
+              uint16_t color);
+// A star with four thin points of the given length.
+void drawStar(Adafruit_GFX& gfx, int16_t x, int16_t y, int16_t length,
+              uint16_t color);
 // A battery outline of the given size, filled from the left.
 void drawGauge(Adafruit_GFX& gfx, int16_t x, int16_t y, int16_t width,
                int16_t height, int16_t border, int percent, uint16_t color);
