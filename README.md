@@ -76,7 +76,7 @@ has the smaller 1.54" display and an earlier version of the board. The larger
 - [ ] Fit 10 kohm pull-up resistors on SDA and SCL, then raise `I2C_FREQUENCY_HZ`
       in [`firmware/src/config.h`](firmware/src/config.h) from 10 kHz to 100 kHz.
 - [ ] Build and test the [custom circuit board](hardware/pcb/) and its CO2 sensor board, and
-      compile and test the firmware on its ESP32-C6.
+      test the firmware on them.
 - [ ] Measure the real battery life, and set the SCD41's temperature offset in the case.
 - [ ] Choose the Li-ion batteries.
 

@@ -31,7 +31,7 @@ connecting a large battery pack.
 
 The ESP32-C6 has USB serial and JTAG built in, so the one USB-C port charges, flashes, shows
 logs and debugs. The firmware's [`monitor`](../../firmware/README.md#boards-and-displays) build
-uses these pins, but it hasn't been compiled for the ESP32-C6 or tested yet:
+uses these pins. It compiles, but hasn't been tested on the board yet:
 
 | GPIO   | Signal     | Notes                                                    |
 | ------ | ---------- | -------------------------------------------------------- |

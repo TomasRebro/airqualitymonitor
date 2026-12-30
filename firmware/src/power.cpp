@@ -12,9 +12,8 @@ bool onUsbPower() {
 }
 
 bool wokenByButton() {
-#if SOC_GPIO_SUPPORT_DEEPSLEEP_WAKEUP  // The ESP32-C6, not the ESP32.
-  return esp_sleep_get_wakeup_cause() == ESP_SLEEP_WAKEUP_GPIO &&
-         (esp_sleep_get_gpio_wakeup_status() >> LIGHT_BUTTON_N & 1);
+#if SOC_GPIO_SUPPORT_HP_PERIPH_PD_SLEEP_WAKEUP  // The ESP32-C6, not the ESP32.
+  return esp_sleep_get_gpio_wakeup_status() >> LIGHT_BUTTON_N & 1;
 #else
   return false;
 #endif
@@ -53,10 +52,11 @@ void waitAsleep(uint32_t ms) {
 void deepSleep(uint32_t maxSeconds, bool wakeOnButton) {
   Serial.flush();
   if (maxSeconds > 0) esp_sleep_enable_timer_wakeup(maxSeconds * 1000000ULL);
-#if SOC_GPIO_SUPPORT_DEEPSLEEP_WAKEUP
+#if SOC_GPIO_SUPPORT_HP_PERIPH_PD_SLEEP_WAKEUP
   uint64_t pins = 1ULL << USB_POWER_N;
   if (wakeOnButton) pins |= 1ULL << LIGHT_BUTTON_N;
-  esp_deep_sleep_enable_gpio_wakeup(pins, ESP_GPIO_WAKEUP_GPIO_LOW);
+  esp_sleep_enable_gpio_wakeup_on_hp_periph_powerdown(
+      pins, ESP_GPIO_WAKEUP_GPIO_LOW);
 #endif
   esp_deep_sleep_start();
 }

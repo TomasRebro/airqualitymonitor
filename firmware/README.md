@@ -28,10 +28,17 @@ Press Ctrl+C to leave the log.
 | --------------- | ---------------------------------------- | --------------------------------- | -------------------------- |
 | `esp32-l`       | Good Display ESP32-L                     | 1.54", square                     | The default                |
 | `esp32-l-round` | Good Display ESP32-L                     | 4.2", round, for Disc v3          | Compiles; not tried yet    |
-| `monitor`       | [Custom board](../hardware/pcb/), rev. 3 | 4.2", round, for Disc v3          | Not compiled or tried yet  |
+| `monitor`       | [Custom board](../hardware/pcb/), rev. 3 | 4.2", round, for Disc v3          | Compiles; not tried yet    |
 | `monitor-check` | None: only checks that the code compiles | As `monitor`, on the wrong chip   | Compiles                   |
 
-`monitor` needs the ESP32-C6 tools, which PlatformIO downloads on the first build.
+`monitor` needs a newer version of Arduino, and PlatformIO keeps only one version in its usual
+folder. Give this build a folder of its own, or neither build will find the right one:
+
+```bash
+PLATFORMIO_CORE_DIR=~/.platformio-esp32c6 uvx --from platformio pio run -d firmware -e monitor -t upload -t monitor
+```
+
+The first build downloads the ESP32-C6 tools, which take up about 10 GB.
 
 ### Square screen
 
