@@ -22,7 +22,11 @@ constexpr int8_t EPD_SDI = 23;
 constexpr int I2C_SDA = 6;
 constexpr int I2C_SCL = 7;
 constexpr uint32_t I2C_FREQUENCY_HZ = 100000;  // The SEN63C's maximum.
-constexpr int SENSOR_ENABLE_N = 3;             // Low powers the sensor.
+constexpr int SENSOR_ENABLE_N = 3;             // Low powers the SEN63C.
+
+// The SCD41 CO2 sensor has its own bus and always has power.
+constexpr int CO2_SDA = 4;
+constexpr int CO2_SCL = 5;
 
 constexpr int BATTERY_ADC = 0;  // Half the battery voltage.
 constexpr int USB_POWER_N = 1;  // Low when USB power is present.
@@ -49,6 +53,10 @@ constexpr int I2C_SCL = 22;
 // resistors are in place.
 constexpr uint32_t I2C_FREQUENCY_HZ = 10000;
 constexpr int SENSOR_ENABLE_N = -1;  // Always powered.
+
+// No SCD41: the SEN63C measures everything.
+constexpr int CO2_SDA = -1;
+constexpr int CO2_SCL = -1;
 
 // It can't measure a battery, so no indicator is shown.
 constexpr int BATTERY_ADC = -1;

@@ -35,9 +35,10 @@ The button is a thin tongue in the shell. Print the shell in a tough material su
 | Part      | Details                                                                               |
 | --------- | ------------------------------------------------------------------------------------- |
 | Display   | Good Display GDEY042T81-**FL02**, the version with a frontlight                        |
+| CO2 sensor | The [SCD41 board](../../pcb/README.md#co2-sensor-board) and a 100 mm JST SH cable, sold as Qwiic or STEMMA QT |
 | Batteries | 2 packs of 2 cells side by side, each at most 19 x 37.6 x 72 mm                       |
 | Lens      | The same 72 mm lens as Disc v1: [`disc_lens_72mm.dxf`](../disc-v1/disc_lens_72mm.dxf). It must be clear |
-| Screws    | Countersunk M3 for the shell, ring and clamp; M2 for the board (3) and display frame (3, countersunk) |
+| Screws    | Countersunk M3 for the shell, ring and clamp; M2 for the board (3), CO2 sensor board (2) and display frame (3, countersunk) |
 | Inserts   | Four M3 heat-set inserts for the shell (4.0 mm holes)                                 |
 | Foam      | 1 mm between the sensor and the core; soft 0.5 mm around the opening, behind the shell's front |
 
@@ -47,22 +48,27 @@ Connect all the cells in parallel only. See [Batteries](../../pcb/README.md#batt
 
 1. Screw the mount ring to the core, from the inside.
 2. Fit the sensor on its foam, then the clamp.
-3. Screw the board to its posts and plug in the sensor.
-4. Slide in the batteries and plug them in. The display covers their connector afterwards.
-5. Screw on the display frame and put thin double-sided tape on it.
-6. Hold the display below the disc, facing you and the right way up, with its ribbons pointing
+3. Screw the CO2 sensor board to its two posts at the right edge, with the sensor facing the core
+   and the connector down.
+4. Screw the main board to its posts and plug in both sensors. The CO2 cable runs below the right
+   battery pack.
+5. Slide in the batteries and plug them in. The display covers their connector afterwards.
+6. Screw on the display frame and put thin double-sided tape on it.
+7. Hold the display below the disc, facing you and the right way up, with its ribbons pointing
    up. Plug in the wide ribbon, then the narrow one in front of it.
-7. Fold the display up, so its ribbons curve underneath, and press it onto the tape. The top
+8. Fold the display up, so its ribbons curve underneath, and press it onto the tape. The top
    edge of its glass goes 35.4 mm above the middle of the disc.
-8. Glue the lens into the shell, stick the foam around the opening from the inside, and screw
+9. Glue the lens into the shell, stick the foam around the opening from the inside, and screw
    the shell on from the back.
 
-Before step 8, switch the monitor on and check that the picture is centred in the opening.
+Before step 9, switch the monitor on and check that the picture is centred in the opening.
 
 ## Good to know
 
 - **Light:** press the rear end of the tongue next to USB-C. On the battery the light goes off
   after a minute. It needs the [custom board's firmware](../../../firmware/README.md#frontlight).
+- **CO2 sensor:** it takes its air through three slots in the back, near the edge. A collar keeps
+  the warm air inside the case away from it. Don't cover the slots.
 - **Display position:** the display sits 0.5 mm above centre, because its lower corners would
   otherwise be too close to the shell. The firmware shifts the picture to match.
 - **Tight spots:** the display's lower corners are 0.95 mm from the shell. At the bottom, the
