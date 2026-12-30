@@ -1,44 +1,25 @@
-// Shows Sensirion SEN63C air quality readings on a Good Display GDEY0154D67
-// e-paper panel (1.54", 200x200, SSD1681) driven by a Good Display ESP32-L.
+// Shows Sensirion SEN63C air quality readings on a Good Display e-paper panel.
+// config.h describes the supported boards and displays.
 
 #include <Arduino.h>
 #include <GxEPD2_BW.h>
+#include <SPI.h>
 #include <SensirionI2cSen63c.h>
 #include <Wire.h>
 #include <esp_sleep.h>
 
 #include "battery.h"
+#include "config.h"
+#include "light.h"
 #include "screen.h"
-
-// Wiring fixed by the ESP32-L board, taken from Good Display's own example:
-// https://github.com/gooddisplayshare/ESP32epdx
-// SCK (GPIO18) and SDI (GPIO23) are the ESP32's default SPI pins.
-constexpr int8_t EPD_BUSY = 13;
-constexpr int8_t EPD_RES = 12;
-constexpr int8_t EPD_DC = 14;
-constexpr int8_t EPD_CS = 27;
-
-// Pins labelled SDA and SCL on the ESP32-L.
-constexpr int I2C_SDA = 21;
-constexpr int I2C_SCL = 22;
-// TEMPORARY: 10 kHz only until 10 kohm pull-up resistors are fitted from SDA
-// and SCL to 3V3. For now the bus relies on the ESP32's weak internal pull-ups,
-// which need a slow clock. Raise this to 100000 (the SEN63C's maximum) once the
-// resistors are in place.
-constexpr uint32_t I2C_FREQUENCY_HZ = 10000;
-
-// The ESP32-L can't measure a battery, so no indicator is shown. On the custom
-// board (hardware/pcb) set these to 0 and 1.
-constexpr int BATTERY_ADC = -1;  // Half the battery voltage.
-constexpr int USB_POWER_N = -1;  // Low when USB power is present.
 
 constexpr uint32_t READ_INTERVAL_MS = 5000;
 constexpr uint32_t DRAW_INTERVAL_MS = 30000;
 // Partial refreshes don't flicker but leave ghosting, so clear it regularly.
 constexpr int DRAWS_PER_FULL_REFRESH = 10;
 
-GxEPD2_BW<GxEPD2_154_GDEY0154D67, GxEPD2_154_GDEY0154D67::HEIGHT> display(
-    GxEPD2_154_GDEY0154D67(EPD_CS, EPD_DC, EPD_RES, EPD_BUSY));
+GxEPD2_BW<Panel, Panel::HEIGHT> display(
+    Panel(EPD_CS, EPD_DC, EPD_RES, EPD_BUSY));
 SensirionI2cSen63c sensor;
 BatteryTracker batteryTracker;
 
@@ -157,6 +138,7 @@ void stopUntilCharged() {
   Serial.println("Battery empty, sleeping until USB is plugged in");
   refreshDisplay([] { drawBatteryEmpty(display); }, true);
   display.hibernate();
+  stopLight();
   if (sensorRunning) succeeded("stop", sensor.stopMeasurement());
   Serial.flush();
 #ifdef BATTERY_DEMO
@@ -173,11 +155,18 @@ void setup() {
   Serial.begin(115200);
   Serial.println("\nAir quality monitor starting");
 
+  if (USB_POWER_N >= 0) pinMode(USB_POWER_N, INPUT);
+  startLight();
+  if (SENSOR_ENABLE_N >= 0) {
+    pinMode(SENSOR_ENABLE_N, OUTPUT);
+    digitalWrite(SENSOR_ENABLE_N, LOW);
+    delay(100);  // The sensor needs a moment to start.
+  }
+
+  if (EPD_SCK >= 0) SPI.begin(EPD_SCK, -1, EPD_SDI, EPD_CS);
   // 115200 turns on GxEPD2's diagnostics, including "Busy Timeout!".
   display.init(115200, true, 10, false);
   display.setRotation(0);
-
-  if (USB_POWER_N >= 0) pinMode(USB_POWER_N, INPUT);
 
   Wire.begin(I2C_SDA, I2C_SCL, I2C_FREQUENCY_HZ);
   Serial.printf("I2C running at %u Hz\n", Wire.getClock());

@@ -1,4 +1,6 @@
-// Draws the "Maison" screen: a fine-stationery layout for a 200x200 display.
+// Draws the "Maison" screen, a fine-stationery layout: square for the 1.54"
+// display (screen.cpp), or round for the 4.2" one when ROUND_SCREEN is defined
+// (screen_round.cpp).
 // It draws to any Adafruit_GFX target and knows nothing about the hardware.
 #pragma once
 

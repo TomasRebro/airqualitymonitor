@@ -25,8 +25,10 @@ board that replaces them is in [Circuit board](#circuit-board).
 
 ## Enclosure prototypes
 
-- [Disc v2](prototypes/disc-v2/): a 130 mm disc for the custom board and four cells
-  (**not printed yet**)
+- [Disc v3](prototypes/disc-v3/): a 130 mm disc with a 4.2" display behind a round opening, for
+  the custom board and four cells (**not printed yet**)
+- [Disc v2](prototypes/disc-v2/): the same size with the 1.54" display, for the previous
+  revision of the board (**not printed yet**)
 - [Disc v1](prototypes/disc-v1/): a 160 mm disc for the ready-made boards and eight cells
 
 ## Sensor wiring

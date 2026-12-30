@@ -1,7 +1,7 @@
 # airqualitymonitor
 
 An ESP32 air quality monitor. It reads CO2, temperature, humidity and particulate
-matter (PM1, PM2.5, PM4, PM10) from a Sensirion SEN63C and shows them on a 1.54"
+matter (PM1, PM2.5, PM4, PM10) from a Sensirion SEN63C and shows them on an
 e-paper display.
 
 The goal is a monitor that runs for months on Li-ion batteries without charging.
@@ -10,16 +10,20 @@ the time, so for now it's best powered over USB.
 
 ## Screen
 
-The "Maison" design, drawn by the firmware's own code with sample values:
+The "Maison" design on the 4.2" display, drawn by the firmware's own code with sample values.
+Only this circle of the display is visible in the case:
 
 | Typical readings | High readings |
 | :---: | :---: |
-| <img src="docs/screens/readings.png" width="300" alt="CO2 812 ppm, 22.4 degrees Celsius, 41% humidity, PM1 3.1, PM2.5 4.6, PM4 5.0, PM10 5.2"> | <img src="docs/screens/high-readings.png" width="300" alt="CO2 1648 ppm, 28.8 degrees Celsius, 68% humidity, PM1 18.8, PM2.5 28.4, PM4 30.8, PM10 38.8"> |
+| <img src="docs/screens/round-readings.png" width="300" alt="CO2 812 ppm, 22.4 degrees Celsius, 41% humidity, PM1 3.1, PM2.5 4.6, PM4 5.0, PM10 5.2"> | <img src="docs/screens/round-high-readings.png" width="300" alt="CO2 1648 ppm, 28.8 degrees Celsius, 68% humidity, PM1 18.8, PM2.5 28.4, PM4 30.8, PM10 38.8"> |
 | **Starting up** | **Sensor not found** |
-| <img src="docs/screens/starting-up.png" width="300" alt="The same layout with dashes instead of values"> | <img src="docs/screens/no-sensor.png" width="300" alt="No sensor, check the wiring"> |
+| <img src="docs/screens/round-starting-up.png" width="300" alt="The same layout with dashes instead of values"> | <img src="docs/screens/round-no-sensor.png" width="300" alt="No sensor, check the wiring"> |
 
 Particulate matter is in µg/m³. Dashes mean the sensor doesn't have a value yet;
 CO2 can take up to 24 seconds after power-up.
+
+The current build has a 1.54" display. Its [square version](firmware/README.md#square-screen) shows
+the same readings.
 
 ### Battery
 
@@ -27,11 +31,11 @@ The battery stays out of the way until it needs charging:
 
 | Running on the battery | On USB power |
 | :---: | :---: |
-| <img src="docs/screens/battery-normal.png" width="300" alt="The typical readings with a small battery gauge set into the bottom of the frame"> | <img src="docs/screens/battery-usb.png" width="300" alt="The same screen with a small lightning bolt instead of the gauge"> |
+| <img src="docs/screens/round-battery-normal.png" width="300" alt="The typical readings with a small battery gauge set into the bottom of the ring"> | <img src="docs/screens/round-battery-usb.png" width="300" alt="The same screen with a small lightning bolt instead of the gauge"> |
 | **Low, about 15%** | **Critical, about 5%** |
-| <img src="docs/screens/battery-low.png" width="300" alt="The gauge has become a black plaque that says Charge soon"> | <img src="docs/screens/battery-critical.png" width="300" alt="The whole screen is white on black, with a white plaque that says Charge now"> |
-| **Empty** | |
-| <img src="docs/screens/battery-empty.png" width="300" alt="An empty battery, Battery empty, readings have stopped, plug in USB-C"> | |
+| <img src="docs/screens/round-battery-low.png" width="300" alt="A black plaque under the readings says Charge soon"> | <img src="docs/screens/round-battery-critical.png" width="300" alt="The whole screen is white on black, with a white plaque that says Charge now"> |
+| **Empty** |  |
+| <img src="docs/screens/round-battery-empty.png" width="300" alt="An empty battery, Battery empty, readings have stopped, plug in USB-C"> |  |
 
 E-paper keeps its last image without power. The monitor therefore replaces the readings
 before it shuts down, so it never goes on showing old air quality.
@@ -41,18 +45,20 @@ needs the custom [circuit board](hardware/pcb/) and hasn't been tested on a real
 
 ## Enclosure
 
-[Disc v2](hardware/prototypes/disc-v2/) is a 3D-printable disc for a wall or a desk, 130 mm
-across and 43 mm deep. It holds the custom [circuit board](hardware/pcb/) and four 18650
-battery cells, and charges over USB-C through the top edge:
+[Disc v3](hardware/prototypes/disc-v3/) is a 3D-printable disc for a wall or a desk, 130 mm
+across and 45 mm deep. A round opening shows a 62 mm circle of a 4.2" display, and a button on
+the top edge switches the display's light on. It holds the custom
+[circuit board](hardware/pcb/) and four 18650 battery cells, and charges over USB-C:
 
-![Exploded view of the Disc v2 enclosure](hardware/prototypes/disc-v2/disc_v2_exploded.png)
+![Exploded view of the Disc v3 enclosure](hardware/prototypes/disc-v3/disc_v3_exploded.png)
 
-An [oak front](hardware/prototypes/disc-v2/README.md#oak-front) can replace the printed shell.
-The disc is then 132 mm across and 50 mm deep:
+An [oak front](hardware/prototypes/disc-v3/README.md#oak-front) can replace the printed shell.
+The disc is then 132 mm across and 52 mm deep:
 
-<img src="hardware/prototypes/disc-v2/disc_oak_front.jpg" width="600" alt="Rendering of Disc v2 with the oak front on a wall">
+<img src="hardware/prototypes/disc-v3/disc_oak_front.jpg" width="800" alt="Rendering of Disc v3 with the oak front on a wall, by day and at night with the light on">
 
-The case, the oak front and the board haven't been made yet. The larger
+The case, the oak front and the board haven't been made yet. [Disc v2](hardware/prototypes/disc-v2/)
+has the smaller 1.54" display and an earlier version of the board. The larger
 [Disc v1](hardware/prototypes/disc-v1/) was designed for the ready-made boards and eight cells.
 
 ## Repository layout
@@ -65,11 +71,11 @@ The case, the oak front and the board haven't been made yet. The larger
 ## To do
 
 - [ ] Fit 10 kohm pull-up resistors on SDA and SCL, then raise `I2C_FREQUENCY_HZ`
-      in [`firmware/src/main.cpp`](firmware/src/main.cpp) from 10 kHz to 100 kHz.
+      in [`firmware/src/config.h`](firmware/src/config.h) from 10 kHz to 100 kHz.
 - [ ] Cut power use for battery operation: measure in short bursts, with the sensor
       idle and the ESP32 in deep sleep in between.
-- [ ] Build and test the [custom circuit board](hardware/pcb/), and move the firmware to its
-      ESP32-C6.
+- [ ] Build and test the [custom circuit board](hardware/pcb/), and compile and test the
+      firmware on its ESP32-C6.
 - [ ] Choose the Li-ion batteries.
 
 ## License

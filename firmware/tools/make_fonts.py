@@ -86,6 +86,8 @@ def main():
     bodoni, jost = sys.argv[1:3]
     # Bodoni axes are weight and optical size; small optical sizes are sturdier.
     for size, weight, optical, tracking, stroke in (
+        (88, 400, 18, 0, 0.15),
+        (74, 400, 18, 0, 0.15),
         (62, 400, 18, 0, 0.15),
         (52, 400, 18, 0, 0.15),
         (27, 500, 6, 0.4, 0),

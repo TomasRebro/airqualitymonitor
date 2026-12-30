@@ -4,6 +4,10 @@ A smaller disc for the [monitor board](../../pcb/) and four 18650 cells: 130 mm 
 43 mm deep, about a third less volume than [Disc v1](../disc-v1/). It hangs on a wall or
 stands on a desk.
 
+**The board has changed since.** This case fits revision 2 of the board, with the 1.54" display:
+use the `hardware/pcb` folder from commit `a9090fa`. The current board fits
+[Disc v3](../disc-v3/), which has the 4.2" display.
+
 **It hasn't been printed or assembled yet.** The parts don't collide in the CAD model, which
 was also checked against the board exported from KiCad.
 

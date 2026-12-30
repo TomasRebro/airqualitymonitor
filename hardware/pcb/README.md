@@ -1,9 +1,9 @@
 # Circuit board
 
-One 36 x 80.4 mm board for the whole monitor, made in KiCad 10. It replaces the
-ready-made ESP32 board, the display adapter and a separate charger. Its shape fits the
-[Disc v2](../prototypes/disc-v2/) case: USB-C, the button and the antenna at the top edge,
-the display at the bottom.
+One 49.7 x 98 mm board for the whole monitor, made in KiCad 10. It replaces the
+ready-made ESP32 board, the display adapter and a separate charger. This is revision 3, for
+the 4.2" display and the [Disc v3](../prototypes/disc-v3/) case: USB-C, the button and the
+antenna at the top edge, and a tail at the bottom left that reaches the display's short ribbon.
 
 | Top | Bottom |
 | :---: | :---: |
@@ -12,9 +12,9 @@ the display at the bottom.
 - **USB-C**: charges the batteries, flashes the firmware, shows logs and debugs.
 - **Charger**: BQ24074 for 18650 cells in parallel, with battery protection.
 - **Processor**: ESP32-C6-MINI-1, with a TPS63031 3.3 V supply.
-- **Connectors**: SEN63C sensor, GDEY0154D67-FL04 display, its frontlight, and battery.
-- **Frontlight**: dimmed by the firmware, off by default.
-- **One button**: factory reset and recovery.
+- **Connectors**: SEN63C sensor, GDEY042T81-FL02 display, its frontlight, and battery.
+- **Frontlight**: its own 21 V driver (TPS61165), dimmed by the firmware, off by default.
+- **One button**: switches the frontlight. Also for recovery and a factory reset.
 
 See the [schematic](monitor-schematic.pdf), or open `monitor.kicad_pro` in KiCad.
 
@@ -26,22 +26,22 @@ board, next to the button.
 rule checks. Order a small batch, and test one board on a single protected cell before
 connecting a large battery pack.
 
-## The ESP32-C6 needs a firmware change
+## Pins
 
-The current firmware is for the original ESP32, which has no USB of its own. The ESP32-C6
-has USB serial and JTAG built in, so the one USB-C port charges, flashes, shows logs and
-debugs. The firmware needs a new board definition and these pins:
+The ESP32-C6 has USB serial and JTAG built in, so the one USB-C port charges, flashes, shows
+logs and debugs. The firmware's [`monitor`](../../firmware/README.md#boards-and-displays) build
+uses these pins, but it hasn't been compiled for the ESP32-C6 or tested yet:
 
 | GPIO   | Signal     | Notes                                                    |
 | ------ | ---------- | -------------------------------------------------------- |
 | 0      | VBAT_ADC   | Half the battery voltage                                 |
 | 1      | USB_PG_N   | Low when USB power is present                            |
-| 2, 9   | BUTTON     | Low when pressed                                         |
+| 2, 9   | BUTTON     | Low when pressed; the firmware switches the frontlight   |
 | 3      | SEN_EN_N   | Low switches the sensor on; off by default               |
 | 6, 7   | SDA, SCL   | 4.7 kohm pull-ups fitted                                 |
 | 12, 13 | USB D-, D+ |                                                          |
 | 14     | FAST_CHG   | High charges at 0.9 A; low (default) stays within 0.5 A  |
-| 15     | FRONTLIGHT | High turns the frontlight on; PWM dims it                |
+| 15     | FRONTLIGHT | High turns the frontlight on; PWM above 6.5 kHz dims it  |
 | 18     | BUSY       | Display                                                  |
 | 19     | RES        | Display                                                  |
 | 20     | D/C        | Display                                                  |
@@ -49,10 +49,9 @@ debugs. The firmware needs a new board definition and these pins:
 | 22     | SCK        | Display                                                  |
 | 23     | SDI        | Display                                                  |
 
-- For the [battery indicator](../../firmware/README.md#battery-indicator), set
-  `BATTERY_ADC` and `USB_POWER_N` in the firmware to GPIO 0 and 1.
 - GPIO 0 to 7 work in deep sleep, so the button and USB power can wake the chip.
-- A factory reset is up to the firmware, for example holding the button for 5 seconds.
+- A factory reset is up to the firmware, for example holding the button for 5 seconds. It
+  isn't written yet.
 - The USB port disappears in deep sleep, so the firmware should stay awake while USB_PG_N
   is low.
 - Holding the button while power is applied starts the chip's download mode, which
@@ -90,9 +89,11 @@ facing the board. For J4, pin 1 is marked on the back.
 J5's pins run in the opposite order to the ribbon's, because the ribbon is flipped when it
 goes in: J5 pins 1-2 are the cathode (K) and 5-6 the anode (A), as marked on the back.
 
-The frontlight has three LEDs in parallel (2.9 V typical). They run from 3.3 V through R25
-(15 ohm), which should give about 30 mA at full brightness. The manufacturer's maximum is
-45 mA, so measure the current before fitting a lower value for more light.
+**Only fit the 4.2" GDEY042T81-FL02.** Its light has seven LEDs in series, so J5 carries up to
+21 V in use, and 38 V if the ribbon comes loose. That would destroy the light of the 1.54"
+GDEY0154D67-FL04, whose LEDs need about 3 V.
+
+R25 (18 ohm) sets the light to 11 mA at full brightness. The manufacturer's maximum is 15 mA.
 
 ## Placement in an enclosure
 
@@ -104,7 +105,9 @@ The frontlight has three LEDs in parallel (2.9 V typical). They run from 3.3 V t
   changed footprint is in `monitor.pretty`.
 - The USB-C port and the button face the top edge, so the case needs an opening for each.
 - There are three holes for M2 screws. The 4.3 mm hole is for the display frame's post.
-- [Disc v2](../prototypes/disc-v2/) is made for this board. Disc v1 was made for other boards.
+- Support the tail from behind when plugging in the display. In Disc v3 the sensor clamp does.
+- Only [Disc v3](../prototypes/disc-v3/) fits this board. [Disc v2](../prototypes/disc-v2/) was
+  made for revision 2, which is in the repository's history at commit `a9090fa`.
 
 ## Ordering
 
