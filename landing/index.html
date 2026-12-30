@@ -31,7 +31,11 @@ label small{display:block;font-size:15px;line-height:1.4;color:#d3c2ba}.price{fo
 .btn{display:inline-block;border:0;background:var(--on);color:#1b1513;font:500 17px/1.2 Jost,Futura,sans-serif;padding:16px 26px;min-height:50px;text-decoration:none;cursor:pointer}
 .btn:hover{background:var(--oak)}
 .note{font-size:15px;color:#d3c2ba;margin-top:12px}.msg{min-height:1.5em;margin:12px 0 0;font-weight:500}
-.screen{width:100%;max-width:520px;display:block;image-rendering:pixelated}
+.screen{width:100%;max-width:520px;display:block;fill:#000;stroke-linejoin:round}
+.screen .l{fill:none;stroke:#000}.screen text{stroke:#000;stroke-width:.2}
+.b88,.b27,.b19{font-family:"Bodoni Moda",Didot,"Bodoni MT",serif;font-variation-settings:"wght" 500,"opsz" 6}
+.screen .b88{font-size:88px;font-variation-settings:"wght" 400,"opsz" 18;stroke-width:.8}.screen .b27{font-size:27px;stroke:none}.b19{font-size:19px}
+.j13,.j10{font-family:Jost,Futura,"Century Gothic",sans-serif;font-size:13px}.j10{font-size:10px}
 dl{margin:0}dl div{border-top:1px solid var(--line);padding:14px 0;display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr);gap:6px 20px}
 dt{font-weight:500}dd{margin:0;color:var(--soft)}
 .photo{width:100%;display:block}
@@ -63,8 +67,34 @@ footer{font-size:15px;color:var(--soft)}
 </div></div></section>
 
 <section class="band"><div class="in two">
-<figure><img class="screen" src="screen-round.png" width="882" height="882" style="height:auto" alt="The round screen: CO2 812 parts per million, the air is fresh, 22.4 degrees Celsius, 41% humidity, PM1 3.1, PM2.5 4.6, PM4 5.0, PM10 5.2, and a small battery gauge at the bottom">
-<figcaption>The real screen design, enlarged, with sample readings.</figcaption></figure>
+<figure><!-- The layout of firmware/src/screen_round.cpp, in display pixels -->
+<svg class="screen" viewBox="53.5 5.5 294 294" role="img" aria-label="The round screen: CO2 812 parts per million, the air is fresh, 22.4 degrees Celsius, 41% humidity, PM1 3.1, PM2.5 4.6, PM4 5.0, PM10 5.2, and a small battery gauge at the bottom">
+<circle cx="200.5" cy="152.5" r="144.6" fill="#fff" stroke="#999" stroke-width=".8"/>
+<circle cx="200.5" cy="152.5" r="136.7" class="l" stroke-width="2"/><circle cx="200.5" cy="152.5" r="132.2" class="l"/>
+<path fill="#fff" d="M185 281h31v12h-31z"/><path class="l" d="M191.5 283.5h16v8h-16z"/><path d="M208 286h2v3h-2zM193 285h9v5h-9z"/>
+<path d="M88 155h105v1H88zM208 155h105v1H208zM200.5 151.5l4 4-4 4-4-4zM200 167h1v33h-1zM100 207h201v1H100z"/>
+<text class="j13" x="171" y="51" textLength="20">CO</text>
+<text class="j10" x="193" y="54">2</text>
+<text class="j13" x="203" y="51" textLength="27">PPM</text>
+<text class="b88" x="133" y="127" textLength="134">812</text>
+<text class="j13" x="143" y="145" textLength="115">THE AIR IS FRESH</text>
+<text class="b27" x="112" y="185" textLength="55">22.4</text>
+<circle cx="170.5" cy="169.5" r="2" class="l"/>
+<text class="j13" x="175" y="185">C</text>
+<text class="j10" x="113" y="199" textLength="71">TEMPERATURE</text>
+<text class="b27" x="232" y="185" textLength="30">41</text>
+<text class="j13" x="263" y="185">%</text>
+<text class="j10" x="227" y="199" textLength="50">HUMIDITY</text>
+<text class="b19" x="116" y="228" textLength="25">3.1</text>
+<text class="j10" x="119" y="242" textLength="20">PM1</text>
+<text class="b19" x="162" y="228" textLength="28">4.6</text>
+<text class="j10" x="160" y="242" textLength="32">PM2.5</text>
+<text class="b19" x="211" y="228" textLength="27">5.0</text>
+<text class="j10" x="213" y="242" textLength="21">PM4</text>
+<text class="b19" x="260" y="228" textLength="26">5.2</text>
+<text class="j10" x="258" y="242" textLength="27">PM10</text>
+</svg>
+<figcaption>The screen design with sample readings, drawn smoothly here. On the real screen the layout is the same, but up close the letters have slightly stepped edges.</figcaption></figure>
 <div><h2>Glance up and know when to open a window</h2>
 <p>E-paper reflects the light in the room, like a printed page. CO₂ updates every 5 minutes and fine particles every 10.</p>
 <dl>
