@@ -14,11 +14,11 @@
 #include "battery.h"
 #include "co2_sensor.h"
 #include "config.h"
+#include "dandelion.h"
 #include "i2c_bus.h"
 #include "light.h"
 #include "power.h"
 #include "screen.h"
-#include "sunrise.h"
 
 // Measuring all the time, on the ESP32-L. The custom board also checks its
 // battery this often while it is awake.
@@ -34,10 +34,13 @@ constexpr uint32_t PARTICLE_INTERVAL_S = 10 * 60;
 constexpr uint32_t PARTICLE_START_UP_MS = 30000;  // Until readings are stable.
 constexpr int PARTICLE_SAMPLES = 5;               // One per second, averaged.
 
-// The start-up animation. The sun rises as fast as the display allows, then its
-// rays move once per second.
-constexpr uint32_t BREATH_INTERVAL_MS = 1000;
-// The ESP32-L shows what it has after this long. CO2 takes up to 24 seconds.
+// How long the start-up animation plays: as long as the first readings take.
+// Measuring now and then, that's one CO2 measurement and then the particulate
+// matter. Measuring all the time, CO2 comes last, after 24 seconds or sooner.
+constexpr uint32_t SCHEDULE_START_UP_MS =
+    CO2_MEASUREMENT_MS + PARTICLE_START_UP_MS + (PARTICLE_SAMPLES - 1) * 1000;
+constexpr uint32_t CONTINUOUS_START_UP_MS = 24000;
+// The ESP32-L shows what it has after this long.
 constexpr uint32_t MAX_START_UP_MS = 40000;
 
 // Partial refreshes don't flicker but leave ghosting, so clear it regularly.
@@ -165,13 +168,41 @@ void refreshDisplay(DrawContent drawContent, bool fullRefresh = false) {
   display.powerOff();
 }
 
-// Draws the next step of the start-up animation. Keeping the display's power on
-// makes the steps quicker, so finish with refreshDisplay(), using a full
-// refresh to clear the ghosting.
-void drawStartUpStep(int& step, const Battery& battery, bool thanks) {
-  drawPicture([&] { drawStartingUp(display, step, battery, thanks); },
-              step == 0);
-  step++;
+// After power-up there are no readings to show yet, so the start-up animation
+// plays until the first ones are complete.
+struct {
+  bool active = false;
+  bool thanks = false;  // After turning on, not after changing the battery.
+  Battery battery;
+  uint32_t start, duration;
+  uint32_t pictureMs;  // What the last picture took. 0 before the first one.
+} startUp;
+
+// Draws the start-up animation as it is now, and returns how long to wait before
+// the next picture. Keeping the display's power on makes the pictures quicker,
+// so finish with refreshDisplay(), using a full refresh to clear the ghosting.
+uint32_t drawStartUp() {
+  const bool first = startUp.pictureMs == 0;
+  const uint32_t start = millis(), time = start - startUp.start;
+  drawPicture(
+      [&] {
+        drawStartingUp(display, time, startUp.duration, startUp.battery,
+                       startUp.thanks);
+      },
+      first);
+  const uint32_t took = millis() - start;
+  // The first one is a full refresh, much slower than those that follow.
+  startUp.pictureMs = first ? 500 : max<uint32_t>(took, 1);
+  if (!isDandelionCalm(time, startUp.duration) || took >= 1000) return 0;
+  return 1000 - took;
+}
+
+void beginStartUp(const Battery& battery, uint32_t duration) {
+  startUp.active = true;
+  startUp.battery = battery;
+  startUp.start = millis();
+  startUp.duration = duration;
+  startUp.pictureMs = 0;
 }
 
 // E-paper keeps its last image without power, so an empty monitor would go on
@@ -208,15 +239,6 @@ RTC_DATA_ATTR Schedule schedule = FIRST_SCHEDULE;
 constexpr uint32_t TURN_ON_HOLD_MS = 3000;
 RTC_DATA_ATTR bool turnedOff = false;
 
-// After power-up there are no readings to show yet, so the start-up animation
-// plays until the first ones are complete.
-struct {
-  bool active = false;
-  int step = 0;
-  bool thanks = false;  // After turning on, not after changing the battery.
-  Battery battery;
-} startUp;
-
 // Seconds since power-up. Unlike millis(), this goes on during deep sleep.
 uint32_t now() {
   timeval time;
@@ -227,21 +249,19 @@ uint32_t now() {
 void useParticleBus() { useI2cBus(I2C_SDA, I2C_SCL, I2C_FREQUENCY_HZ); }
 
 // Waits while a sensor works. After power-up the start-up animation plays
-// meanwhile, which can make it a little longer.
+// meanwhile, but only pictures that are ready in time: it mustn't hold up the
+// readings.
 void waitForSensor(uint32_t ms) {
   const uint32_t start = millis();
-  while (startUp.active && millis() - start < ms) {
-    const uint32_t stepStart = millis();
-    drawStartUpStep(startUp.step, startUp.battery, startUp.thanks);
-    if (startUp.step < SUNRISE_STEPS) continue;
+  const auto left = [&]() -> uint32_t {
     const uint32_t passed = millis() - start;
-    const uint32_t stepTook = millis() - stepStart;
-    if (passed < ms && stepTook < BREATH_INTERVAL_MS) {
-      waitAsleep(min(ms - passed, BREATH_INTERVAL_MS - stepTook));
-    }
+    return passed < ms ? ms - passed : 0;
+  };
+  while (startUp.active && left() >= startUp.pictureMs) {
+    const uint32_t pause = drawStartUp();
+    waitAsleep(min(left(), pause));
   }
-  const uint32_t passed = millis() - start;
-  if (passed < ms) waitAsleep(ms - passed);
+  waitAsleep(left());
 }
 
 bool startParticles() {
@@ -309,10 +329,10 @@ void drawSchedule(const Battery& battery) {
 void setUpSchedule(bool powerUp) {
   powerSensor(false);
   if (!powerUp) return;
-  startUp.battery = readBattery();
-  if (startUp.battery.state == BatteryState::Empty) stopUntilCharged();
-  startUp.active = true;
+  const Battery battery = readBattery();
+  if (battery.state == BatteryState::Empty) stopUntilCharged();
   setUpCo2Sensor();
+  beginStartUp(battery, SCHEDULE_START_UP_MS);
   readCo2(schedule.readings);  // The first one after power-up is less accurate.
 }
 
@@ -417,16 +437,13 @@ bool complete(const Readings& r) {
 bool warmUp(Readings& readings, const Battery& battery) {
   // The first reading is ready after about a second.
   constexpr uint32_t FIRST_READING_MS = 1100;
-  const uint32_t start = millis();
-  int step = 0;
+  beginStartUp(battery, CONTINUOUS_START_UP_MS);
   for (;;) {
-    const uint32_t stepStart = millis();
-    drawStartUpStep(step, battery, false);
-    if (step < SUNRISE_STEPS || millis() - start < FIRST_READING_MS) continue;
+    delay(drawStartUp());
+    const uint32_t passed = millis() - startUp.start;
+    if (passed < FIRST_READING_MS) continue;
     if (!readSensor(readings)) return false;
-    if (complete(readings) || millis() - start >= MAX_START_UP_MS) return true;
-    const uint32_t stepTook = millis() - stepStart;
-    if (stepTook < BREATH_INTERVAL_MS) delay(BREATH_INTERVAL_MS - stepTook);
+    if (complete(readings) || passed >= MAX_START_UP_MS) return true;
   }
 }
 
@@ -448,6 +465,7 @@ void loopContinuous() {
     sensorRunning = readSensor(readings);
   } else if (startSensor()) {
     sensorRunning = warmUp(readings, battery);
+    startUp.active = false;
     // The animation has replaced whatever was on the screen.
     errorShown = readingsShown = false;
     fullRefresh = true;

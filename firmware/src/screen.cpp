@@ -5,6 +5,7 @@
 
 #include <math.h>
 
+#include "dandelion.h"
 #include "drawing.h"
 #include "fonts/BodoniModa15.h"
 #include "fonts/BodoniModa19.h"
@@ -13,7 +14,6 @@
 #include "fonts/BodoniModa62.h"
 #include "fonts/Jost10.h"
 #include "fonts/Jost13.h"
-#include "sunrise.h"
 
 namespace {
 
@@ -189,12 +189,12 @@ void drawReadings(Adafruit_GFX& gfx, const Readings& readings,
   drawPmRow(gfx, readings);
 }
 
-void drawStartingUp(Adafruit_GFX& gfx, int step, const Battery& battery,
-                    bool thanks) {
+void drawStartingUp(Adafruit_GFX& gfx, uint32_t time, uint32_t duration,
+                    const Battery& battery, bool thanks) {
   startScreen(gfx, battery);
-  // The line stays where it is when the readings replace the sun.
-  drawSunrise(gfx, CENTER, 103, 78, step);
-  drawSunriseText(gfx, CENTER, 137, step, thanks);
+  // The line stays where it is when the readings replace the flower.
+  drawDandelion(gfx, CENTER, 103, 78, time, duration);
+  drawStartUpText(gfx, CENTER, 137, time, thanks);
 }
 
 void drawSensorError(Adafruit_GFX& gfx, const Battery& battery) {
@@ -214,7 +214,7 @@ void drawTurnedOff(Adafruit_GFX& gfx) {
   drawCentered(gfx, Jost10, "OR PLUG IN USB-C", CENTER, 96);
   drawOrnament(gfx, CENTER, 105, 78);
 
-  // Night under the line. The sun rises over it when the monitor starts.
+  // Night under the line. A flower grows over it when the monitor starts.
   constexpr int16_t EDGE = 11, CORNER = 13;  // The corners follow the frame.
   for (int16_t y = 112; y < SIZE - EDGE; y++) {
     const int16_t up = SIZE - 1 - 7 - y;

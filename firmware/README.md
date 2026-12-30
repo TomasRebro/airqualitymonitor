@@ -47,7 +47,7 @@ appear on a board that can measure the battery.
 
 | Typical | High | Starting up |
 | :---: | :---: | :---: |
-| <img src="../docs/screens/readings.png" width="200" alt="Typical readings"> | <img src="../docs/screens/high-readings.png" width="200" alt="High readings"> | <img src="../docs/screens/starting-up.gif" width="200" alt="Animation: a sun rises over a line, then the readings replace it"> |
+| <img src="../docs/screens/readings.png" width="200" alt="Typical readings"> | <img src="../docs/screens/high-readings.png" width="200" alt="High readings"> | <img src="../docs/screens/starting-up.gif" width="200" alt="Animation: a dandelion opens its seeds, the wind carries them away, then the readings appear"> |
 | **Sensor not found** | **On the battery** | **On USB power** |
 | <img src="../docs/screens/no-sensor.png" width="200" alt="No sensor, check the wiring"> | <img src="../docs/screens/battery-normal.png" width="200" alt="Small battery gauge in the frame"> | <img src="../docs/screens/battery-usb.png" width="200" alt="Small lightning bolt in the frame"> |
 | **Low** | **Critical** | **Empty** |
@@ -129,13 +129,19 @@ leave the demo, [flash the normal firmware](#flash-and-watch-the-log).
 
 ## Start-up animation
 
-`src/sunrise.cpp` draws an Art Deco sun that rises over the line in the middle of the screen. The
-line stays in place when the readings replace the sun.
+`src/dandelion.cpp` draws a dandelion on the line in the middle of the screen. The line stays in
+place when the readings replace the flower.
 
-- E-paper needs about half a second for each picture, so the sun rises in 11 steps. After that
-  the rays move once per second.
-- It plays until every reading is known. If a value is still missing after 40 seconds, the
-  ESP32-L shows the readings anyway, with dashes for that value.
+- The flower takes as long as the sensors do. Its 30 seeds open one by one, clockwise, and in the
+  last 4.5 seconds the wind carries them away. The sensors don't report how far they are, so
+  this follows the times that they are known to need.
+- On the custom board that's 39 seconds: 5 for a first CO2 measurement, 30 until particulate matter
+  is stable, and 4 for its samples. `SCHEDULE_START_UP_MS` in `src/main.cpp` adds them up.
+- On the ESP32-L, CO2 takes up to 24 seconds. The readings appear as soon as every value is known,
+  so often before the wind. If a value is still missing after 40 seconds, they appear anyway,
+  with dashes for that value.
+- E-paper needs about half a second for each picture. While the seeds open there is one picture
+  per second. The animation leaves out pictures that would hold up a measurement.
 - It also plays when a disconnected sensor comes back, but not when the custom board wakes from
   sleep: the display still shows the last readings then.
 - A full refresh clears the traces of the animation before the readings appear.
@@ -152,7 +158,7 @@ nothing is measured. The screen says how to turn the monitor on.
 | Turn off  | Hold the button for 10 seconds                                                 |
 | Turn on   | Hold the button for 3 seconds, until the light comes on, or plug in USB-C      |
 
-- After turning on, the sunrise says "Thank you for bringing me home" for about 12 seconds, then
+- After turning on, the dandelion says "Thank you for bringing me home" for about 12 seconds, then
   "One moment, measuring the air". Without turning off first, for example after changing the
   battery, it only says the second.
 - **Before shipping:** turn the monitor on, check the readings, turn it off, wait for the moon to

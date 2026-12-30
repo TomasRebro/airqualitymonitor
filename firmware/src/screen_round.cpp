@@ -6,6 +6,7 @@
 
 #include <math.h>
 
+#include "dandelion.h"
 #include "drawing.h"
 #include "fonts/BodoniModa15.h"
 #include "fonts/BodoniModa19.h"
@@ -14,7 +15,6 @@
 #include "fonts/BodoniModa88.h"
 #include "fonts/Jost10.h"
 #include "fonts/Jost13.h"
-#include "sunrise.h"
 
 namespace {
 
@@ -191,12 +191,12 @@ void drawReadings(Adafruit_GFX& gfx, const Readings& readings,
   drawPmRow(gfx, readings);
 }
 
-void drawStartingUp(Adafruit_GFX& gfx, int step, const Battery& battery,
-                    bool thanks) {
+void drawStartingUp(Adafruit_GFX& gfx, uint32_t time, uint32_t duration,
+                    const Battery& battery, bool thanks) {
   startScreen(gfx, battery);
-  // The line stays where it is when the readings replace the sun.
-  drawSunrise(gfx, CENTER_X, row(3), 112, step);
-  drawSunriseText(gfx, CENTER_X, row(46), step, thanks);
+  // The line stays where it is when the readings replace the flower.
+  drawDandelion(gfx, CENTER_X, row(3), 112, time, duration);
+  drawStartUpText(gfx, CENTER_X, row(46), time, thanks);
 }
 
 void drawSensorError(Adafruit_GFX& gfx, const Battery& battery) {
@@ -216,7 +216,7 @@ void drawTurnedOff(Adafruit_GFX& gfx) {
   drawCentered(gfx, Jost10, "OR PLUG IN USB-C", CENTER_X, row(-9));
   drawOrnament(gfx, CENTER_X, row(3), 112);
 
-  // Night under the line. The sun rises over it when the monitor starts.
+  // Night under the line. A flower grows over it when the monitor starts.
   constexpr int32_t NIGHT_RADIUS = RADIUS - 10;
   for (int32_t y = 11; y <= NIGHT_RADIUS; y++) {
     const int16_t half = sqrtf(NIGHT_RADIUS * (NIGHT_RADIUS + 1) - y * y);
