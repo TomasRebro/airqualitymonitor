@@ -142,7 +142,7 @@ and part positions. These settings suit both:
 | Layers              | 2                        |
 | Thickness           | 1.6 mm                   |
 | Smallest track, gap | 0.15 mm                  |
-| Smallest via        | 0.5 mm, with 0.3 mm hole |
+| Smallest via        | 0.55 mm, 0.3 mm hole     |
 | Assembly            | Top side only            |
 
 - Check part rotations in the manufacturer's preview: their conventions differ from KiCad's.
