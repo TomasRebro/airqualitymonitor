@@ -21,7 +21,9 @@ board that replaces them is in [Circuit board](#circuit-board).
 ## Circuit board
 
 - [Monitor board](pcb/): USB-C charging for 18650 cells, and an ESP32-C6 with connectors
-  for the sensor and display (**not built yet**)
+  for the sensors and display (**not built yet**)
+- [CO2 sensor board](pcb/README.md#co2-sensor-board): a small board with a Sensirion SCD41, which
+  measures CO2 with less power than the SEN63C (**not built yet**)
 
 ## Enclosure prototypes
 

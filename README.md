@@ -4,9 +4,12 @@ An ESP32 air quality monitor. It reads CO2, temperature, humidity and particulat
 matter (PM1, PM2.5, PM4, PM10) from a Sensirion SEN63C and shows them on an
 e-paper display.
 
-The goal is a monitor that runs for months on Li-ion batteries without charging.
-It isn't there yet: the current firmware keeps the sensor and the ESP32 running all
-the time, so for now it's best powered over USB.
+The goal is a monitor that runs for months on Li-ion batteries without charging. The
+custom [circuit board](hardware/pcb/) is designed for that: a Sensirion SCD41 measures CO2,
+temperature and humidity with little power, so the SEN63C only runs for half a minute every 10
+minutes. By calculation it lasts
+[about 12 weeks](firmware/README.md#saving-the-batteries), but it hasn't been built yet. The
+current build, made from ready-made boards, runs all the time and is best powered over USB.
 
 ## Screen
 
@@ -20,7 +23,7 @@ Only this circle of the display is visible in the case:
 | <img src="docs/screens/round-starting-up.png" width="300" alt="The same layout with dashes instead of values"> | <img src="docs/screens/round-no-sensor.png" width="300" alt="No sensor, check the wiring"> |
 
 Particulate matter is in µg/m³. Dashes mean the sensor doesn't have a value yet;
-CO2 can take up to 24 seconds after power-up.
+CO2 can take up to 24 seconds after power-up, and particulate matter 40 on the custom board.
 
 The current build has a 1.54" display. Its [square version](firmware/README.md#square-screen) shows
 the same readings.
@@ -72,10 +75,9 @@ has the smaller 1.54" display and an earlier version of the board. The larger
 
 - [ ] Fit 10 kohm pull-up resistors on SDA and SCL, then raise `I2C_FREQUENCY_HZ`
       in [`firmware/src/config.h`](firmware/src/config.h) from 10 kHz to 100 kHz.
-- [ ] Cut power use for battery operation: measure in short bursts, with the sensor
-      idle and the ESP32 in deep sleep in between.
-- [ ] Build and test the [custom circuit board](hardware/pcb/), and compile and test the
-      firmware on its ESP32-C6.
+- [ ] Build and test the [custom circuit board](hardware/pcb/) and its CO2 sensor board, and
+      compile and test the firmware on its ESP32-C6.
+- [ ] Measure the real battery life, and set the SCD41's temperature offset in the case.
 - [ ] Choose the Li-ion batteries.
 
 ## License

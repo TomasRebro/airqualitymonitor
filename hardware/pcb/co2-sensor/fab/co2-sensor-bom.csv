@@ -1,0 +1,8 @@
+"Reference","Value","Footprint","Part","Quantity"
+"C1","1uF 10V","Capacitor_SMD:C_0402_1005Metric","0402 1uF 10V X5R","1"
+"C2","10uF 10V","Capacitor_SMD:C_0603_1608Metric","0603 10uF 10V X5R","1"
+"C3","100nF 16V","Capacitor_SMD:C_0402_1005Metric","0402 100nF 16V X7R","1"
+"J1","To J6","Connector_JST:JST_SH_SM04B-SRSS-TB_1x04-1MP_P1.00mm_Horizontal","JST SM04B-SRSS-TB(LF)(SN)","1"
+"R1,R2","10k","Resistor_SMD:R_0402_1005Metric","0402 10k 1%","2"
+"U1","SCD41-D-R2","Sensor:Sensirion_SCD4x-1EP_10.1x10.1mm_P1.25mm_EP4.8x4.8mm","Sensirion SCD41-D-R2","1"
+"U2","TLV75530PDBV","Package_TO_SOT_SMD:SOT-23-5","TLV75530PDBVR","1"

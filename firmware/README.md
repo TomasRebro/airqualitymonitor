@@ -3,9 +3,10 @@
 A [PlatformIO](https://platformio.org/) project for the ESP32, using the Arduino
 framework.
 
-Readings go to the serial log every 5 seconds and to the display every 30
+On the ESP32-L, readings go to the serial log every 5 seconds and to the display every 30
 seconds. CO2 shows `--` for up to 24 seconds after power-up, until the sensor has
-its first value.
+its first value. The custom board [measures less often](#saving-the-batteries), to save its
+batteries.
 
 ## Flash and watch the log
 
@@ -46,6 +47,37 @@ appear on a board that can measure the battery.
 | <img src="../docs/screens/battery-low.png" width="200" alt="Black plaque that says Charge soon"> | <img src="../docs/screens/battery-critical.png" width="200" alt="White on black, Charge now"> | <img src="../docs/screens/battery-empty.png" width="200" alt="Battery empty, plug in USB-C"> |
 
 The round version is in the [main README](../README.md#screen).
+
+## Saving the batteries
+
+The custom board has two sensors, and each does what it needs the least power for:
+
+| Sensor | Measures                        | How often        | In between             |
+| ------ | ------------------------------- | ---------------- | ---------------------- |
+| SCD41  | CO2, temperature, humidity      | Every 5 minutes  | On, about 0.5 mA on average |
+| SEN63C | Particulate matter              | Every 10 minutes | Off. It draws 75 mA when on |
+
+- The SEN63C runs for about 34 seconds each time: 30 until its readings are stable, then five
+  readings, which are averaged.
+- The ESP32-C6 is in deep sleep in between. The light's button wakes it, and so does USB power.
+  On USB power it stays awake, because the USB port disappears during sleep.
+- After power-up, CO2 appears after about 10 seconds and particulate matter after 40.
+- The SCD41 calibrates itself, but only if it gets fresh outdoor air about once a week. Air
+  the room well, or its CO2 readings will drift.
+- `TEMPERATURE_OFFSET` in `src/co2_sensor.cpp` is a guess. Compare the temperature with a good
+  thermometer once the case is built.
+
+**Expected battery life**, calculated for four cells of 3000 mAh with 15% kept in reserve. It
+hasn't been measured, and leaves out the light, which draws about as much as the SEN63C:
+
+| Particulate matter every | Average current | Battery life   |
+| ------------------------ | --------------- | -------------- |
+| **10 minutes**           | 4.9 mA          | About 12 weeks |
+| 15 minutes               | 3.5 mA          | About 17 weeks |
+| 30 minutes               | 2.1 mA          | About 29 weeks |
+
+To change it, set `PARTICLE_INTERVAL_S` in `src/main.cpp` to a multiple of 5 minutes. Keep the
+5 minutes for CO2: the SCD41's self-calibration expects it.
 
 ## Frontlight
 

@@ -34,6 +34,11 @@ def kb(x,y): return (x+BX,BZ-y)
 H1,H2,H4=kb(102.6,95.0),kb(133.4,148.0),kb(108.6,149.5)   # M2 holes
 H3=kb(122.0,115.0)                           # the display frame's upper post goes through this hole
 FP=[(16.6,-24.6),(-15.4,-6.0)]               # its other posts
+# CO2 sensor board, beside the right battery pack: away from the charger's warmth, sensor facing the gap behind the disc
+CX,CZ,YC=50.0,2.0,YP-6.9                     # centre of the 16 x 28 mm board, and its face with the parts
+def kc(x,y): return (CX-(x-108),CZ-(y-114))  # KiCad position on that board -> x, z (it is seen from behind)
+CH=[kc(102.4,117.5),kc(113.6,117.5)]         # its M2 holes
+CS=kc(108,107)                               # the SCD41
 XU,YU=kb(106.0,0)[0],YB-1.66                 # USB-C axis
 XB,YBT,ZBT=kb(114.2,0)[0],YB-.8,kb(0,79.0)[1]   # button: axis, and the tip of its plunger
 # ---------- display: Good Display GDEY042T81-FL02, from the drawing on page 7 of its specification (rev 1.0) ----------
@@ -90,6 +95,12 @@ core=core.union(B(-22,22,16,YP+.1,ZS-1.8,ZS-.2)).union(B(-24,-14,12,YP+.1,ZS+25.
 IN,OUT=(-27.0,-14.0),(3.5,27.0)
 for a,b in (IN,OUT): core=core.cut(B(a,b,0,40,ZS+1.6,ZS+24.0).edges("|Y").fillet(2))
 for x in (-7.5,-2.5,2.5,7.5): core=core.cut(B(x-1.3,x+1.3,0,40,42.5,57).edges("|Y").fillet(1.2))   # warm air leaves at the top
+# CO2 sensor: a collar keeps the air inside the case away from it, slots let the room's air in from behind
+core=core.union(B(CS[0]-7,CS[0]+7,YC+.1,YP+.1,CS[1]-7,CS[1]+7))
+for x,z in CH: core=core.union(cy(x,z,YC,YP+.1,2.4))
+core=core.cut(B(CS[0]-5.6,CS[0]+5.6,0,YP,CS[1]-5.6,CS[1]+5.6))
+for i in (-1,0,1): core=core.cut(B(CS[0]+i*3.4-1,CS[0]+i*3.4+1,0,40,CS[1]-4.5,CS[1]+4.5).edges("|Y").fillet(.9))
+for x,z in CH: core=core.cut(cy(x,z,-30,YC+6.4,PILOT2/2))
 for x,z in (H1,H2,H4): core=core.cut(cy(x,z,-30,YBB+9,PILOT2/2))
 for x,z in FP+[H3]: core=core.cut(cy(x,z,-30,YFR+9,PILOT2/2))
 for x,z in CP: core=core.cut(cy(x,z,-30,YS-21.7+9,PILOT/2))
@@ -144,11 +155,22 @@ pcb=poly([kb(*p) for p in OUT_],YB,YBB).cut(cy(*H3,-20,0,2.15))
 for x,z in (H1,H2,H4): pcb=pcb.cut(cy(x,z,-20,0,1.1))
 esp=kbox(122.8,136.0,80.2,96.8,2.4)
 conn=[kbox(101.5,110.5,79.55,86.9,3.3),kbox(106.55,114.15,112.05,121.95,5.5),kbox(106.5,111.5,124.6,135.4,4.25),
-      kbox(88.0,103.1,172.1,177.7,2.0),kbox(102.9,109.0,159.5,165.1,2.0),kbox(112.2,116.2,79.4,82.9,1.6),kbox(130.4,134.4,156.0,160.0,2.0)]
+      kbox(88.0,103.1,172.1,177.7,2.0),kbox(102.9,109.0,159.5,165.1,2.0),kbox(112.2,116.2,79.4,82.9,1.6),kbox(130.4,134.4,156.0,160.0,2.0),kbox(118.4,124.6,162.95,167.75,2.95)]
 usb=B(XU-6.2,XU+6.2,YU-3.25,YU+3.25,BZ-79.5,BZ-79.5+25).edges("|Z").fillet(3)                          # plug of the charging cable
 batp=kbox(100.5,106.5,113.0,121.0,5.4); senc=kbox(100.5,106.4,125.0,135.0,4.2)   # cable plugs in J2 and J3
 sen=B(XS-27.6,XS+27.6,YS-19.3,YS,ZS,ZS+25.6).edges("|Y").fillet(2.8).union(B(XS-26.4,XS+26.4,YS-21.3,YS-19.3,ZS+1.2,ZS+24.4))
 senp=B(XS-10.6,XS+1.4,YS-30.3,YS-21.3,ZS+16,ZS+22)
+# CO2 sensor board and its cable, from J6 at the bottom of the main board around the battery pack
+co2b=B(CX-8,CX+8,YC-1.6,YC,CZ-14,CZ+14).edges("|Y").fillet(1)
+for x,z in CH: co2b=co2b.cut(cy(x,z,0,20,1.1))
+co2s=B(CS[0]-5.05,CS[0]+5.05,YC,YC+.8,CS[1]-5.05,CS[1]+5.05).union(B(CS[0]-4.25,CS[0]+4.25,YC+.8,YC+6.3,CS[1]-4.25,CS[1]+4.25).edges("|Y").fillet(1.2))
+def cbox(x0,x1,y0,y1,h): a,b=kc(x1,y1),kc(x0,y0); return B(a[0],b[0],YC,YC+h,a[1],b[1])
+co2j=cbox(104.9,111.1,122.5,127.3,2.95); co2p=cbox(105.6,110.4,127.3,129.6,2.7)
+co2q=kbox(119.1,123.9,167.75,170.0,2.7)
+CAB=[(121.5+BX,YB-1.4,BZ-170.0),(121.5+BX+3.4,YB-1.4,-34.3),(24,YB-1.2,-32.6),(39,YB+1.2,-29.6),(47,-1.0,-24.6),(CX,9.0,-19.8),(CX,YC+1.3,-16.6),(CX,YC+1.3,kc(0,129.6)[1])]
+wire=cq.Wire.assembleEdges([cq.Edge.makeSpline([cq.Vector(*p) for p in CAB[:-1]],tangents=[cq.Vector(0,0,-1),cq.Vector(0,0,1)]),cq.Edge.makeLine(cq.Vector(*CAB[-2]),cq.Vector(*CAB[-1]))])
+CABLE=wire.Length()+2*5                      # with what is inside the plugs
+cable=cq.Workplane(cq.Plane(CAB[0],(1,0,0),(0,0,-1))).circle(1.1).sweep(cq.Workplane("XY").add(wire),transition="round")
 def ribbon(x0,x1,length,yg,ky,yc_): # leaves the glass at yg, folds behind the display and goes up into its connector (KiCad y = ky)
     tip=BZ-ky-.6; rise=tip-PZ0; f=yc_-yg            # tip: where it stops inside the connector
     w=length-rise                                               # what is left for going down, across and up again
@@ -171,7 +193,7 @@ packs=[B(*sorted((s*PX,s*(PX+19))),YP-37.6,YP,*PZ) for s in (-1,1)]
 lens=cy(0,0,Y0+.1,Y0+1.6,RL)
 printed=dict(shell=shell,core=core,display_frame=fr,sensor_clamp=clamp,mount_ring=ring,wall_plate=wall,desk_stand=stand)
 real=dict(board=pcb,esp32=esp,**{f"connector{i+1}":c for i,c in enumerate(conn)},battery_plug=batp,
-          sensor_plug_board=senc,sensor=sen,sensor_plug=senp,display=disp,ribbon=rib_m,ribbon_fold=bar,light_ribbon=rib_l,packL=packs[0],packR=packs[1],lens=lens)
+          sensor_plug_board=senc,sensor=sen,sensor_plug=senp,display=disp,ribbon=rib_m,ribbon_fold=bar,light_ribbon=rib_l,co2_board=co2b,co2_sensor=co2s,co2_connector=co2j,co2_plug=co2p,co2_plug_board=co2q,co2_cable=cable,packL=packs[0],packR=packs[1],lens=lens)
 plug_=dict(usb_cable=usb)                                          # only there while charging
 # ---------- export ----------
 FRONT_DOWN=("shell","mount_ring","wall_plate")                      # the others print with their back down

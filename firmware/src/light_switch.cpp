@@ -7,7 +7,7 @@ float LightSwitch::update(bool buttonDown, bool usbPower, uint32_t nowMs) {
     // A button held during power-up is for download mode, not for the light.
     started_ = true;
     wasDown_ = lastDown_ = buttonDown;
-    changedMs_ = lastUpdateMs_ = nowMs;
+    changedMs_ = lastUpdateMs_ = onSinceMs_ = nowMs;
   }
 
   if (buttonDown != lastDown_) {

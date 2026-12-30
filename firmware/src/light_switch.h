@@ -10,11 +10,14 @@ constexpr uint32_t BUTTON_DEBOUNCE_MS = 30;
 
 class LightSwitch {
  public:
+  explicit LightSwitch(bool on = false) : on_(on) {}
+
   // Call this every 10 ms or so. Returns the brightness from 0 to 1.
   float update(bool buttonDown, bool usbPower, uint32_t nowMs);
+  bool isOn() const { return on_ || level_ > 0; }
 
  private:
-  bool on_ = false;
+  bool on_;
   bool wasDown_ = false;   // After debouncing.
   bool lastDown_ = false;  // Before debouncing.
   bool started_ = false;
