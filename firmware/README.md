@@ -32,6 +32,21 @@ Press Ctrl+C to leave the log.
 
 `monitor` needs the ESP32-C6 tools, which PlatformIO downloads on the first build.
 
+### Square screen
+
+The `esp32-l` build for the 1.54" display, drawn with sample values. The battery screens only
+appear on a board that can measure the battery.
+
+| Typical | High | Starting up |
+| :---: | :---: | :---: |
+| <img src="../docs/screens/readings.png" width="200" alt="Typical readings"> | <img src="../docs/screens/high-readings.png" width="200" alt="High readings"> | <img src="../docs/screens/starting-up.png" width="200" alt="Dashes instead of values"> |
+| **Sensor not found** | **On the battery** | **On USB power** |
+| <img src="../docs/screens/no-sensor.png" width="200" alt="No sensor, check the wiring"> | <img src="../docs/screens/battery-normal.png" width="200" alt="Small battery gauge in the frame"> | <img src="../docs/screens/battery-usb.png" width="200" alt="Small lightning bolt in the frame"> |
+| **Low** | **Critical** | **Empty** |
+| <img src="../docs/screens/battery-low.png" width="200" alt="Black plaque that says Charge soon"> | <img src="../docs/screens/battery-critical.png" width="200" alt="White on black, Charge now"> | <img src="../docs/screens/battery-empty.png" width="200" alt="Battery empty, plug in USB-C"> |
+
+The round version is in the [main README](../README.md#screen).
+
 ## Frontlight
 
 On the custom board, the button on the top edge switches the display's light on and off. It

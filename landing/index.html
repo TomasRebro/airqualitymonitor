@@ -31,7 +31,7 @@ label small{display:block;font-size:15px;line-height:1.4;color:#d3c2ba}.price{fo
 .btn{display:inline-block;border:0;background:var(--on);color:#1b1513;font:500 17px/1.2 Jost,Futura,sans-serif;padding:16px 26px;min-height:50px;text-decoration:none;cursor:pointer}
 .btn:hover{background:var(--oak)}
 .note{font-size:15px;color:#d3c2ba;margin-top:12px}.msg{min-height:1.5em;margin:12px 0 0;font-weight:500}
-.screen{width:100%;max-width:520px;display:block;image-rendering:pixelated;background:#fff}
+.screen{width:100%;max-width:520px;display:block;image-rendering:pixelated}
 dl{margin:0}dl div{border-top:1px solid var(--line);padding:14px 0;display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr);gap:6px 20px}
 dt{font-weight:500}dd{margin:0;color:var(--soft)}
 .photo{width:100%;display:block}
@@ -47,7 +47,7 @@ footer{font-size:15px;color:var(--soft)}
 <div class="two">
 <div>
 <h1>An air quality monitor worth hanging on the wall</h1>
-<p style="margin-top:18px">CO₂, fine particles, temperature and humidity, set in fine type on a paper-like screen. No glow, no app, no account.</p>
+<p style="margin-top:18px">CO₂, fine particles, temperature and humidity, set in fine type on a round, paper-like screen. It lights up only when you ask it to. No app, no account.</p>
 <form id="pick"><fieldset><legend>Choose a front</legend>
 <label for="v-oak"><input type="radio" name="v" id="v-oak" value="oak" checked><span>Oak<small>Solid oak front on a black printed body</small></span><span class="price">€229</span></label>
 <label for="v-printed"><input type="radio" name="v" id="v-printed" value="printed"><span>Printed<small>3D-printed body in matte off-white</small></span><span class="price">€149</span></label>
@@ -57,13 +57,13 @@ footer{font-size:15px;color:var(--soft)}
 <p class="note">Maison isn't in production yet. Reservations decide whether it gets made. The deposit comes off the price and is refundable until yours ships.</p>
 </div>
 <figure>
-<div class="disc"><img id="g-oak" src="oak-130mm.webp" width="900" height="900" alt="Rendering of the oak version on a brown wall: a round oak front with a shallow dish around a black centre and a small e-paper screen, on a black body with a charging opening in the top edge"><img id="g-printed" src="printed-130mm.webp" width="900" height="900" alt="Rendering of the printed version on a brown wall: an off-white disc with a wider black centre, the same small e-paper screen and a charging opening in the top edge" hidden></div>
-<figcaption>Computer rendering with sample readings. <span id="dims">132 mm across, 50 mm deep.</span></figcaption>
+<div class="disc"><img id="g-oak" src="oak-round.webp" width="900" height="900" alt="Rendering of the oak version on a brown wall: a round oak front with a shallow dish around a round e-paper screen, on a black body with a charging opening and a button in the top edge"><img id="g-printed" src="printed-round.webp" width="900" height="900" alt="Rendering of the printed version on a brown wall: an off-white disc with the same round e-paper screen, and a charging opening and a button in the top edge" hidden></div>
+<figcaption>Computer rendering with sample readings. <span id="dims">132 mm across, 52 mm deep.</span></figcaption>
 </figure>
 </div></div></section>
 
 <section class="band"><div class="in two">
-<figure><img class="screen" src="screen.png" alt="The screen: CO2 812 parts per million, 22.4 degrees Celsius, 41% humidity, PM1 3.1, PM2.5 4.6, PM4 5.0, PM10 5.2">
+<figure><img class="screen" src="screen-round.png" width="882" height="882" style="height:auto" alt="The round screen: CO2 812 parts per million, 22.4 degrees Celsius, 41% humidity, PM1 3.1, PM2.5 4.6, PM4 5.0, PM10 5.2">
 <figcaption>The real screen design, enlarged, with sample readings.</figcaption></figure>
 <div><h2>Glance up and know when to open a window</h2>
 <p>E-paper reflects the light in the room, like a printed page. The readings update every 30 seconds.</p>
@@ -75,14 +75,21 @@ footer{font-size:15px;color:var(--soft)}
 </dl></div>
 </div></section>
 
+<section class="band" style="padding-top:0"><div class="in two">
+<div><h2>A light for when it's dark</h2>
+<p>Press the button on the top edge and the screen lights up softly. Press it again and it fades out. The rest of the time it stays as unlit as a framed print.</p></div>
+<figure><img class="photo" src="oak-light-on.jpg" width="1200" height="1000" style="height:auto" alt="Rendering of the oak version on a dark wall at night, with only the round screen lit">
+<figcaption>Computer rendering of the oak version with its light on.</figcaption></figure>
+</div></section>
+
 <section class="wall band"><div class="in">
 <h2>What exists today, and what doesn't</h2>
 <div class="two" style="align-items:start;margin-bottom:32px">
-<p>The sensor, the screen and the software work together today, wired up from ready-made boards. The compact case shown here in parts, and the circuit board inside it, are designed but haven't been made yet.</p>
+<p>The sensor and the software work today with a smaller, square screen, wired up from ready-made boards. The round screen and its light haven't been tried on a real display yet. The case shown here in parts, and the circuit board inside it, are designed but haven't been made yet.</p>
 <p>The oak front hasn't been made yet either. Real oak will look different from the rendering, because every piece has its own grain. The finished monitor may also change in size and detail. If it changes in a way you don't like, you can have your deposit back.</p>
 </div>
-<figure><img class="photo" src="exploded-130mm.jpg" width="1700" height="1000" style="height:auto" alt="Computer rendering of the printed version in parts, with the charging opening in the top edge of the shell">
-<figcaption>Computer rendering. From the front: lens, shell, screen, frame, circuit board, clamp, four battery cells above the air sensor, back plate, mounting ring.</figcaption></figure>
+<figure><img class="photo" src="exploded-round.jpg" width="1700" height="1000" style="height:auto" alt="Computer rendering of the printed version in parts, with the charging opening and the button in the top edge of the shell">
+<figcaption>Computer rendering. From the front: clear lens, shell, screen, frame, circuit board and clamp, four battery cells above the air sensor, back plate, mounting ring.</figcaption></figure>
 </div></section>
 
 <section class="band" id="know"><div class="in">
@@ -92,7 +99,7 @@ footer{font-size:15px;color:var(--soft)}
 <div><dt>Refunds</dt><dd>In full, for any reason, until yours ships. If too few people reserve, it won't be made and every deposit goes back.</dd></div>
 <div><dt>Delivery</dt><dd id="when">No date yet. You'll get one before you're asked to pay the rest.</dd></div>
 <div><dt>Power</dt><dd>A USB-C cable, plugged into the top edge. Months on a battery is the goal, but it isn't there yet, so please don't reserve on that basis.</dd></div>
-<div><dt>Size</dt><dd>Oak: 132 mm across, 50 mm deep. Printed: 130 mm across, 43 mm deep. Both hang on a wall or stand on a desk.</dd></div>
+<div><dt>Size</dt><dd>Oak: 132 mm across, 52 mm deep. Printed: 130 mm across, 45 mm deep. The screen is 62 mm across on both. Both hang on a wall or stand on a desk.</dd></div>
 <div><dt>Connection</dt><dd>None. It has no Wi-Fi, app or account, and your readings stay on the screen.</dd></div>
 <div><dt>Safety</dt><dd>It isn't a smoke alarm or a carbon monoxide alarm, and it isn't a medical device.</dd></div>
 <div><dt>Seller</dt><dd id="who">To be added before reservations open.</dd></div>
@@ -119,7 +126,7 @@ const buttons = [...document.querySelectorAll('[data-go]')], msgs = [...document
 const show = () => {
   const oak = $('v-oak').checked;
   $('g-oak').hidden = !oak; $('g-printed').hidden = oak;
-  $('dims').textContent = oak ? '132 mm across, 50 mm deep.' : '130 mm across, 43 mm deep.';
+  $('dims').textContent = oak ? '132 mm across, 52 mm deep.' : '130 mm across, 45 mm deep.';
   buttons.forEach(b => { b.textContent = `Reserve the ${oak ? 'oak' : 'printed'} one, €20 deposit`; if (open) b.href = oak ? SETUP.payOak : SETUP.payPrinted; });
   msgs.forEach(m => m.textContent = '');
 };
